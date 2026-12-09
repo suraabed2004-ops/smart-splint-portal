@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Splint Clinical Portal — Physician Access</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f3f5fa;
+      --card: #ffffff;
+      --text: #182032;
+      --muted: #64748b;
+      --border: #e5eaf3;
+      --purple: #7c5dfa;
+      --purple-2: #936eff;
+      --purple-soft: #f0ecff;
+      --teal: #14b8a6;
+      --green-bg: #e7f9f0;
+      --green-fg: #138a56;
+      --amber-bg: #fff5e5;
+      --amber-fg: #b4690e;
+      --red-bg: #ffe9ec;
+      --red-fg: #c92a42;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #eef1f8 0%, #f7f8fc 55%, #eef2f9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    /* Physician Login Portal Overlay */
+    .login-screen {
+      min-height: calc(100vh - 48px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 28px;
+      box-shadow: 0 18px 45px rgba(24, 32, 50, 0.08);
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .login-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-2));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 10px 22px rgba(124, 93, 250, 0.28);
+    }
+
+    .login-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .login-header p {
+      margin: 6px 0 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #fafbfd;
+      outline: none;
+      transition: 0.15s;
+    }
+
+    .form-group input:focus {
+      border-color: var(--purple);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(124, 93, 250, 0.12);
+    }
+
+    .login-error {
+      display: none;
+      background: var(--red-bg);
+      color: var(--red-fg);
+      border: 1px solid #f6b8c2;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 12px;
+      background: linear-gradient(90deg, var(--purple), var(--purple-2));
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(124, 93, 250, 0.25);
+      transition: 0.15s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+    }
+
+    .login-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .demo-link {
+      background: none;
+      border: none;
+      color: var(--purple);
+      font-weight: 700;
+      font-size: 0.76rem;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .demo-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Main Clinical Dashboard */
+    .dashboard {
+      display: none;
+      max-width: 1260px;
+      margin: 0 auto;
+      gap: 18px;
+    }
+
+    .dashboard.unlocked {
+      display: grid;
+    }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 6px 24px rgba(24, 32, 50, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-2));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 14px rgba(124, 93, 250, 0.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .meta-pill {
+      background: #f8f9fc;
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--purple);
+      color: var(--purple);
+      background: var(--purple-soft);
+    }
+
+    .btn-logout {
+      border: 1px solid #f6b8c2;
+      background: var(--red-bg);
+      color: var(--red-fg);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-bg);
+      color: var(--green-fg);
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .live-badge.offline {
+      background: var(--red-bg);
+      color: var(--red-fg);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .right-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .log-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 22px;
+      box-shadow: 0 6px 24px rgba(24, 32, 50, 0.04);
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 220px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid #eef2f7;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: #fafbfd;
+      position: sticky;
+      top: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 6px 24px rgba(24, 32, 50, 0.04);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-icon {
+      color: #9aa4b8;
+      font-size: 1rem;
+    }
+
+    .pressure-body {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ring {
+      --pct: 66%;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: conic-gradient(var(--purple) var(--pct), #ece9fb 0);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .ring::before {
+      content: "";
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+    }
+
+    .ring-text {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .ring-num {
+      display: block;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .ring-unit {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--green-bg);
+      color: var(--green-fg);
+    }
+
+    .tag.warn { background: var(--amber-bg); color: var(--amber-fg); }
+    .tag.alert { background: var(--red-bg); color: var(--red-fg); }
+
+    .range-hint {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .trend-note {
+      margin-top: 4px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .metric-big {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 4px 0 12px;
+      line-height: 1.1;
+    }
+
+    .metric-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .live-dot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--purple);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 275px;
+      width: 100%;
+    }
+
+    .alert-banner {
+      background: var(--green-bg);
+      border: 1px solid #bcebd4;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--green-fg);
+    }
+
+    .alert-banner.warn {
+      background: var(--amber-bg);
+      border-color: #f6d59f;
+      color: var(--amber-fg);
+    }
+
+    .alert-banner.alert {
+      background: var(--red-bg);
+      border-color: #f6b8c2;
+      color: var(--red-fg);
+    }
+
+    .alert-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .alert-sub {
+      font-size: 0.76rem;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .mode-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0 14px;
+      font-size: 0.82rem;
+    }
+
+    .mode-pill {
+      background: var(--purple-soft);
+      color: var(--purple);
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 7px;
+      margin-left: 6px;
+    }
+
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      display: inline-block;
+    }
+
+    .switch input { display: none; }
+
+    .slider-track {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .slider-track::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider-track {
+      background: var(--purple);
+    }
+
+    .switch input:checked + .slider-track::before {
+      transform: translateX(18px);
+    }
+
+    .angle-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .angle-label strong {
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--purple);
+      cursor: pointer;
+      margin: 6px 0;
+    }
+
+    .scale-ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #f8f9fc;
+      color: #334155;
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(90deg, #7c5dfa, #9b6dff);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    @media (max-width: 1120px) {
+      .top-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .top-grid, .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Physician Login Gate -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">SP</div>
+        <h2>Physician Clinical Portal</h2>
+        <p>Authorized Medical Access • Smart Wrist Splint System</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="docEmail">Physician ID / Clinical Email</label>
+          <input id="docEmail" type="text" placeholder="doctor@splint.jo" required />
+        </div>
+
+        <div class="form-group">
+          <label for="docPass">Access Passcode</label>
+          <input id="docPass" type="password" placeholder="••••••••" required />
+        </div>
+
+        <div id="loginError" class="login-error">Invalid physician credentials. Please verify your ID and passcode.</div>
+
+        <button class="btn-primary" type="submit">Sign In to Patient Console</button>
+      </form>
+
+      <div class="login-footer">
+        <span>Encrypted Clinical Session</span>
+        <button id="fillDemoBtn" class="demo-link" type="button">Fill Physician Credentials</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Dashboard (Hidden until authenticated) -->
+  <div id="dashboardApp" class="dashboard">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">SP</div>
+        <div>
+          <h1>Smart Splint IoT Monitor</h1>
+          <p>Patient: Case #042 • Distal Radius Splint • Attending: Dr. Attending Physician</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span id="connBadge" class="live-badge">
+          <span class="dot"></span>
+          <span id="connText">Connected</span>
+        </span>
+        <span class="meta-pill">Telemetry: <strong id="streamStatus">Awaiting Data</strong></span>
+        <span>Updated: <strong id="lastUpdated">Just Now</strong></span>
+        <button id="exportCsvBtn" class="btn-ghost" type="button">Export CSV</button>
+        <button id="logoutBtn" class="btn-logout" type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <section class="top-grid">
+      <div class="card">
+        <div class="card-top">
+          <h2 class="card-title">Internal Pressure</h2>
+          <span class="card-icon">◎</span>
+        </div>
+        <div class="pressure-body">
+          <div id="pressureRing" class="ring" style="--pct: 66%;">
+            <div class="ring-text">
+              <span id="pressureVal" class="ring-num">20</span>
+              <span class="ring-unit">mmHg</span>
+            </div>
+          </div>
+          <div>
+            <span id="pressureTag" class="tag"><span class="dot"></span> Normal</span>
+            <div class="range-hint">Target: 15–25 mmHg</div>
+            <div id="pressureTrend" class="trend-note">→ Stable</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h2 class="card-title">Skin Temperature</h2>
+          <span class="card-icon">🌡</span>
+        </div>
+        <div class="metric-big"><span id="tempVal">34.0</span> °C</div>
+        <div class="metric-footer">
+          <span id="tempTag" class="tag"><span class="dot"></span> Optimal</span>
+          <span>32.0–35.5 °C</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h2 class="card-title">Relative Humidity</h2>
+          <span class="card-icon">💧</span>
+        </div>
+        <div class="metric-big"><span id="humidityVal">55</span>%</div>
+        <div class="metric-footer">
+          <span id="humidityTag" class="tag"><span class="dot"></span> Normal</span>
+          <span>40–65%</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h2 class="card-title">Actual Servo Angle</h2>
+          <span class="card-icon">⚙</span>
+        </div>
+        <div class="metric-big"><span id="actualAngleVal">75</span>°</div>
+        <div class="metric-footer">
+          <span id="servoSyncTag" class="tag"><span class="dot"></span> Synced</span>
+          <span>Target: <strong id="targetAngleEcho">75°</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="card">
+        <div class="chart-header">
+          <h2 class="card-title">Real-Time Pressure History (mmHg)</h2>
+          <span class="live-dot-label"><span class="dot"></span> Live Sensor Data</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="pressureChart"></canvas>
+        </div>
+      </div>
+
+      <div class="right-stack">
+        <div class="card">
+          <div class="card-top">
+            <h2 class="card-title">Smart Clinical Alerts</h2>
+          </div>
+          <div id="alertBox" class="alert-banner">
+            <div>✓</div>
+            <div>
+              <div id="alertTitle" class="alert-title">All Vitals Within Safe Clinical Range</div>
+              <div id="alertSub" class="alert-sub">No swelling or pressure abnormalities detected</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <h2 class="card-title">Servo Tension Control</h2>
+          </div>
+
+          <div class="mode-row">
+            <div>Mode: <span id="modeBadge" class="mode-pill">Auto</span></div>
+            <div class="switch-wrap">
+              <span>Auto</span>
+              <label class="switch">
+                <input id="manualToggle" type="checkbox" />
+                <span class="slider-track"></span>
+              </label>
+              <span>Manual</span>
+            </div>
+          </div>
+
+          <div class="angle-label">
+            <span>Target Angle</span>
+            <strong id="angleLabel">75°</strong>
+          </div>
+          <input id="angleSlider" type="range" min="0" max="180" step="1" value="75" />
+          <div class="scale-ends">
+            <span>0° (Release)</span>
+            <span>90°</span>
+            <span>180° (Max)</span>
+          </div>
+
+          <div class="preset-row">
+            <button class="preset-btn" data-angle="0" type="button">Release (0°)</button>
+            <button class="preset-btn active" data-angle="75" type="button">Standard (75°)</button>
+            <button class="preset-btn" data-angle="135" type="button">Tighten (135°)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="log-card">
+      <div class="log-header">
+        <h2 class="card-title">Live Telemetry & Event Log</h2>
+        <button id="clearLogBtn" class="btn-ghost" type="button">Clear Log</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Pressure (mmHg)</th>
+              <th>Temp (°C)</th>
+              <th>Humidity (%)</th>
+              <th>Servo Angle</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="logBody">
+            <tr>
+              <td colspan="6" style="color: var(--muted); text-align: center;">Waiting for live telemetry updates from Firebase...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // Physician Access Credentials
+    const PHYSICIAN_USER = "doctor@splint.jo";
+    const PHYSICIAN_PASS = "Splint2026";
+    const SESSION_KEY = "smart_splint_physician_auth";
+
+    const loginScreen = document.getElementById("loginScreen");
+    const dashboardApp = document.getElementById("dashboardApp");
+    const loginForm = document.getElementById("loginForm");
+    const docEmailInput = document.getElementById("docEmail");
+    const docPassInput = document.getElementById("docPass");
+    const loginError = document.getElementById("loginError");
+    const fillDemoBtn = document.getElementById("fillDemoBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function setAuthenticated(isAuth) {
+      if (isAuth) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        loginScreen.style.display = "none";
+        dashboardApp.classList.add("unlocked");
+      } else {
+        sessionStorage.removeItem(SESSION_KEY);
+        dashboardApp.classList.remove("unlocked");
+        loginScreen.style.display = "flex";
+      }
+    }
+
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      setAuthenticated(true);
+    }
+
+    fillDemoBtn.addEventListener("click", () => {
+      docEmailInput.value = PHYSICIAN_USER;
+      docPassInput.value = PHYSICIAN_PASS;
+      loginError.style.display = "none";
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const enteredUser = docEmailInput.value.trim().toLowerCase();
+      const enteredPass = docPassInput.value.trim();
+
+      if (enteredUser === PHYSICIAN_USER.toLowerCase() && enteredPass === PHYSICIAN_PASS) {
+        loginError.style.display = "none";
+        setAuthenticated(true);
+      } else {
+        loginError.style.display = "block";
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      docPassInput.value = "";
+      setAuthenticated(false);
+    });
+
+    // Firebase Realtime Database Setup
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-6WAbGTBwFV_zPPatJ_q7sSGq0-Z_f6w",
+      authDomain: "smart-splint-monitor.firebaseapp.com",
+      databaseURL: "https://smart-splint-monitor-default-rtdb.firebaseio.com",
+      projectId: "smart-splint-monitor",
+      storageBucket: "smart-splint-monitor.firebasestorage.app",
+      messagingSenderId: "20110940488",
+      appId: "1:20110940488:web:cf0b80c5132c980e0d7b7d",
+      measurementId: "G-QKSZZM753W"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const connBadge = document.getElementById("connBadge");
+    const connText = document.getElementById("connText");
+    const streamStatusEl = document.getElementById("streamStatus");
+    const lastUpdatedEl = document.getElementById("lastUpdated");
+
+    const pressureRing = document.getElementById("pressureRing");
+    const pressureValEl = document.getElementById("pressureVal");
+    const pressureTag = document.getElementById("pressureTag");
+    const pressureTrendEl = document.getElementById("pressureTrend");
+
+    const tempValEl = document.getElementById("tempVal");
+    const tempTag = document.getElementById("tempTag");
+
+    const humidityValEl = document.getElementById("humidityVal");
+    const humidityTag = document.getElementById("humidityTag");
+
+    const actualAngleValEl = document.getElementById("actualAngleVal");
+    const targetAngleEchoEl = document.getElementById("targetAngleEcho");
+    const servoSyncTag = document.getElementById("servoSyncTag");
+
+    const alertBox = document.getElementById("alertBox");
+    const alertTitle = document.getElementById("alertTitle");
+    const alertSub = document.getElementById("alertSub");
+
+    const manualToggle = document.getElementById("manualToggle");
+    const modeBadge = document.getElementById("modeBadge");
+    const angleLabel = document.getElementById("angleLabel");
+    const angleSlider = document.getElementById("angleSlider");
+    const presetButtons = document.querySelectorAll(".preset-btn");
+
+    const logBody = document.getElementById("logBody");
+    const clearLogBtn = document.getElementById("clearLogBtn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+
+    let currentTargetAngle = 75;
+    let currentActualAngle = 75;
+    const historyRows = [];
+
+    const labels = ["0s", "10s", "20s", "30s", "40s", "50s", "60s"];
+    const seriesData = [18.5, 20.2, 21.4, 19.6, 22.0, 18.8, 20.0];
+
+    const ctx = document.getElementById("pressureChart").getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, ctx.canvas.width, 0);
+    grad.addColorStop(0, "#7c5dfa");
+    grad.addColorStop(0.5, "#6b8afd");
+    grad.addColorStop(1, "#14b8a6");
+
+    const pressureChart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [{
+          label: "Pressure (mmHg)",
+          data: seriesData,
+          borderColor: grad,
+          borderWidth: 3,
+          tension: 0.42,
+          pointRadius: 2,
+          pointHoverRadius: 6,
+          fill: true,
+          backgroundColor: "rgba(124, 93, 250, 0.08)"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 250 },
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            min: 0,
+            max: 45,
+            ticks: { stepSize: 10, color: "#8c96aa", font: { size: 11 } },
+            grid: { color: "#eef1f7" }
+          },
+          x: {
+            ticks: { color: "#8c96aa", font: { size: 11 } },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    function setTag(el, state, text) {
+      el.className = "tag" + (state === "warn" ? " warn" : state === "alert" ? " alert" : "");
+      el.innerHTML = `<span class="dot"></span> ${text}`;
+    }
+
+    function updateServoSyncUI() {
+      targetAngleEchoEl.textContent = `${currentTargetAngle}°`;
+      const diff = Math.abs(currentTargetAngle - currentActualAngle);
+      if (diff <= 3) {
+        setTag(servoSyncTag, "ok", "Synced");
+      } else {
+        setTag(servoSyncTag, "warn", `Adjusting (${diff}°)`);
+      }
+    }
+
+    function updateAngleUI(angle) {
+      const clamped = Math.max(0, Math.min(180, Math.round(Number(angle) || 0)));
+      currentTargetAngle = clamped;
+      angleSlider.value = clamped;
+      angleLabel.textContent = `${clamped}°`;
+      presetButtons.forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.angle) === clamped);
+      });
+      updateServoSyncUI();
+    }
+
+    function appendLogRow(row) {
+      historyRows.unshift(row);
+      if (historyRows.length > 50) historyRows.pop();
+
+      const recent = historyRows.slice(0, 12);
+      logBody.innerHTML = recent.map((r) => `
+        <tr>
+          <td>${r.time}</td>
+          <td>${r.pressure}</td>
+          <td>${r.temp}</td>
+          <td>${r.humidity}</td>
+          <td>${r.angle}°</td>
+          <td><span class="tag ${r.statusClass}"><span class="dot"></span> ${r.statusText}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    clearLogBtn.addEventListener("click", () => {
+      historyRows.length = 0;
+      logBody.innerHTML = `<tr><td colspan="6" style="color: var(--muted); text-align: center;">Log cleared. Waiting for new updates...</td></tr>`;
+    });
+
+    exportCsvBtn.addEventListener("click", () => {
+      if (!historyRows.length) return;
+      const headers = ["Time", "Pressure_mmHg", "Temperature_C", "Humidity_Pct", "Servo_Angle_Deg", "Status"];
+      const lines = [headers.join(",")];
+      [...historyRows].reverse().forEach((r) => {
+        lines.push([r.time, r.pressure, r.temp, r.humidity, r.angle, `"${r.statusText}"`].join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `smart-splint-telemetry-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    async function pushServoCommand(angle, forceManual = true) {
+      const clamped = Math.max(0, Math.min(180, Math.round(Number(angle) || 0)));
+      updateAngleUI(clamped);
+      if (forceManual && !manualToggle.checked) {
+        manualToggle.checked = true;
+        modeBadge.textContent = "Manual";
+      }
+      const modeStr = manualToggle.checked ? "Manual" : "Auto";
+      try {
+        await set(ref(db, "servo_control"), {
+          mode: modeStr,
+          target_angle: clamped
+        });
+        lastUpdatedEl.textContent = "Just Now";
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    manualToggle.addEventListener("change", async () => {
+      const modeStr = manualToggle.checked ? "Manual" : "Auto";
+      modeBadge.textContent = modeStr;
+      try {
+        await set(ref(db, "servo_control/mode"), modeStr);
+      } catch (e) {
+        console.error(e);
+      }
+    });
+
+    angleSlider.addEventListener("input", () => {
+      updateAngleUI(angleSlider.value);
+    });
+
+    angleSlider.addEventListener("change", () => {
+      pushServoCommand(angleSlider.value, true);
+    });
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pushServoCommand(btn.dataset.angle, true);
+      });
+    });
+
+    onValue(ref(db, "servo_control"), (snap) => {
+      if (!snap.exists()) return;
+      const ctrl = snap.val();
+      if (ctrl.mode) {
+        const isMan = String(ctrl.mode).toLowerCase() === "manual";
+        manualToggle.checked = isMan;
+        modeBadge.textContent = isMan ? "Manual" : "Auto";
+      }
+      if (ctrl.target_angle !== undefined) {
+        updateAngleUI(ctrl.target_angle);
+      }
+    });
+
+    onValue(ref(db, "telemetry"), (snap) => {
+      connBadge.className = "live-badge";
+      connText.textContent = "Connected";
+      if (!snap.exists()) {
+        streamStatusEl.textContent = "No Telemetry Node";
+        return;
+      }
+
+      const d = snap.val();
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      lastUpdatedEl.textContent = timeStr;
+      streamStatusEl.textContent = "Streaming Live";
+
+      let alerts = [];
+      let warns = [];
+
+      const rawP = d.current_value !== undefined ? d.current_value : d.pressure;
+      let pDisplay = pressureValEl.textContent;
+      if (rawP !== undefined && !Number.isNaN(Number(rawP))) {
+        const p = Number(rawP);
+        pDisplay = Number.isInteger(p) ? `${p}` : p.toFixed(1);
+        pressureValEl.textContent = pDisplay;
+        const pct = Math.max(4, Math.min(100, (p / 30) * 100));
+        pressureRing.style.setProperty("--pct", `${pct}%`);
+
+        const prev = seriesData[seriesData.length - 1];
+        pressureTrendEl.textContent = p > prev ? "↗ Increasing" : p < prev ? "↘ Decreasing" : "→ Stable";
+
+        if (p > 30) {
+          setTag(pressureTag, "alert", "High Alert");
+          alerts.push(`Internal pressure (${p} mmHg) above 30 mmHg limit`);
+        } else if (p < 15 || p > 25) {
+          setTag(pressureTag, "warn", "Out of Target");
+          warns.push(`Internal pressure (${p} mmHg) outside 15–25 mmHg`);
+        } else {
+          setTag(pressureTag, "ok", "Normal");
+        }
+
+        seriesData.push(p);
+        if (seriesData.length > 15) seriesData.shift();
+        pressureChart.data.labels = seriesData.map((_, idx) => `${idx * 10}s`);
+        pressureChart.update();
+      }
+
+      let tDisplay = tempValEl.textContent;
+      if (d.temperature !== undefined && !Number.isNaN(Number(d.temperature))) {
+        const t = Number(d.temperature);
+        tDisplay = t.toFixed(1);
+        tempValEl.textContent = tDisplay;
+        if (t > 37.5) {
+          setTag(tempTag, "alert", "Elevated");
+          alerts.push(`Skin temperature (${t.toFixed(1)} °C) elevated`);
+        } else if (t < 32.0 || t > 35.5) {
+          setTag(tempTag, "warn", "Watch");
+          warns.push(`Skin temperature (${t.toFixed(1)} °C) outside 32.0–35.5 °C`);
+        } else {
+          setTag(tempTag, "ok", "Optimal");
+        }
+      }
+
+      let hDisplay = humidityValEl.textContent;
+      if (d.humidity !== undefined && !Number.isNaN(Number(d.humidity))) {
+        const h = Number(d.humidity);
+        hDisplay = `${Math.round(h)}`;
+        humidityValEl.textContent = hDisplay;
+        if (h > 75) {
+          setTag(humidityTag, "alert", "High Moisture");
+          alerts.push(`Relative humidity (${Math.round(h)}%) too high`);
+        } else if (h < 40 || h > 65) {
+          setTag(humidityTag, "warn", "Watch");
+          warns.push(`Relative humidity (${Math.round(h)}%) outside 40–65%`);
+        } else {
+          setTag(humidityTag, "ok", "Normal");
+        }
+      }
+
+      if (d.servo_angle !== undefined && !Number.isNaN(Number(d.servo_angle))) {
+        currentActualAngle = Math.max(0, Math.min(180, Math.round(Number(d.servo_angle))));
+        actualAngleValEl.textContent = `${currentActualAngle}`;
+        if (!manualToggle.checked) {
+          updateAngleUI(currentActualAngle);
+        } else {
+          updateServoSyncUI();
+        }
+      }
+
+      let statusClass = "";
+      let statusText = "Normal";
+
+      if (alerts.length > 0) {
+        alertBox.className = "alert-banner alert";
+        alertTitle.textContent = "Clinical Alert Detected";
+        alertSub.textContent = alerts.join(" • ");
+        statusClass = "alert";
+        statusText = "Alert";
+      } else if (warns.length > 0) {
+        alertBox.className = "alert-banner warn";
+        alertTitle.textContent = "Parameter Outside Optimal Band";
+        alertSub.textContent = warns.join(" • ");
+        statusClass = "warn";
+        statusText = "Watch";
+      } else {
+        alertBox.className = "alert-banner";
+        alertTitle.textContent = "All Vitals Within Safe Clinical Range";
+        alertSub.textContent = "No swelling or pressure abnormalities detected";
+      }
+
+      appendLogRow({
+        time: timeStr,
+        pressure: pDisplay,
+        temp: tDisplay,
+        humidity: hDisplay,
+        angle: currentActualAngle,
+        statusClass,
+        statusText
+      });
+    }, () => {
+      connBadge.className = "live-badge offline";
+      connText.textContent = "Disconnected";
+      streamStatusEl.textContent = "Error";
+    });
+  </script>
+</body>
+</html>
