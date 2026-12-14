@@ -12,7 +12,6 @@
       --sidebar-bg: #111927;
       --sidebar-hover: #1e293b;
       --primary-blue: #2563eb;
-      --primary-blue-light: #eff6ff;
       --bg-main: #f4f6f9;
       --card-bg: #ffffff;
       --border-color: #e5e7eb;
@@ -70,7 +69,7 @@
     }
 
     .form-group {
-      margin-bottom: 15px;
+      margin-bottom: 14px;
     }
 
     .form-group label {
@@ -78,19 +77,22 @@
       font-size: 12px;
       font-weight: 600;
       color: #374151;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
-    .form-group input {
+    .form-group input,
+    .form-group select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border: 1px solid #d1d5db;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
+      background: #fff;
     }
 
-    .form-group input:focus {
+    .form-group input:focus,
+    .form-group select:focus {
       border-color: var(--primary-blue);
     }
 
@@ -101,7 +103,7 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.2s;
@@ -168,9 +170,6 @@
       color: #d1d5db;
       cursor: pointer;
       transition: 0.2s;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
     .nav-item:hover {
@@ -289,14 +288,36 @@
       margin: 4px 0;
     }
 
-    /* Search & Tables */
+    /* Search, Add Button & Tables */
+    .table-actions-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .search-input {
       padding: 7px 12px;
       border: 1px solid #d1d5db;
       border-radius: 8px;
       font-size: 12.5px;
-      width: 220px;
+      width: 210px;
       outline: none;
+    }
+
+    .add-patient-panel {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .add-patient-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
 
     table {
@@ -341,7 +362,7 @@
       font-weight: 600;
       font-size: 12px;
       cursor: pointer;
-      text-align: left;
+      margin-right: 8px;
     }
 
     .link-btn:hover {
@@ -583,6 +604,9 @@
       .fsr-grid {
         grid-template-columns: repeat(3, 1fr);
       }
+      .add-patient-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -719,12 +743,60 @@
         </div>
       </section>
 
-      <!-- 3. Patient Files Table -->
-      <section class="card">
+      <!-- 3. Patient Files Table + Add/Edit User Form -->
+      <section class="card" id="patients-card">
         <div class="card-header">
           <div class="card-title">Patient Files</div>
-          <input type="text" class="search-input" id="patient-search" placeholder="Search by Outpatient ID or Name" onkeyup="filterPatients()" />
+          <div class="table-actions-bar">
+            <input type="text" class="search-input" id="patient-search" placeholder="Search by Outpatient ID or Name" onkeyup="filterPatients()" />
+            <button class="btn-sm active-blue" onclick="openPatientForm()">+ Add User / Patient</button>
+          </div>
         </div>
+
+        <!-- Add or Edit User/Patient Form -->
+        <div class="add-patient-panel" id="patient-form-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:13px;" id="form-panel-title">Add New User / Patient Profile</strong>
+            <button class="btn-sm" onclick="closePatientForm()">✕ Close</button>
+          </div>
+          <form id="patient-form" onsubmit="savePatient(event)">
+            <input type="hidden" id="edit-index" value="-1" />
+            <div class="add-patient-grid">
+              <div class="form-group">
+                <label>Full Name (User / Patient)</label>
+                <input type="text" id="p-name" placeholder="e.g., Sura" required />
+              </div>
+              <div class="form-group">
+                <label>Outpatient / Test ID</label>
+                <input type="text" id="p-id" placeholder="e.g., SPLINT-TEST-01" required />
+              </div>
+              <div class="form-group">
+                <label>Age</label>
+                <input type="number" id="p-age" min="1" max="120" placeholder="e.g., 21" required />
+              </div>
+              <div class="form-group">
+                <label>Diagnosis / Notes</label>
+                <input type="text" id="p-diag" placeholder="e.g., Distal Radius Fracture (AO A2.2)" required />
+              </div>
+              <div class="form-group">
+                <label>Status</label>
+                <select id="p-status">
+                  <option value="Recovering">Recovering</option>
+                  <option value="Follow-up Required">Follow-up Required</option>
+                  <option value="Active Splint Test">Active Splint Test</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Device Battery (%)</label>
+                <input type="text" id="p-battery" value="85%" required />
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+              <button type="submit" class="btn-sm active-blue" id="save-patient-btn">Save to Dashboard & Firebase</button>
+            </div>
+          </form>
+        </div>
+
         <table>
           <thead>
             <tr>
@@ -756,19 +828,19 @@
           </thead>
           <tbody id="adjustments-body">
             <tr>
-              <td>2026-12-10</td>
+              <td>2026-12-14</td>
               <td>Servo Bank: Pressure Calibration (75°)</td>
               <td>Dr. Attending Physician</td>
               <td><span class="badge-success">Success</span></td>
             </tr>
             <tr>
-              <td>2026-12-09</td>
+              <td>2026-12-13</td>
               <td>Overall Angle Correction</td>
               <td>Dr. Attending Physician</td>
               <td><span class="badge-success">Success</span></td>
             </tr>
             <tr>
-              <td>2026-12-08</td>
+              <td>2026-12-12</td>
               <td>Lateral Tension Relief (-15°)</td>
               <td>Dr. Attending Physician</td>
               <td><span class="badge-warning">Partial Success</span></td>
@@ -793,9 +865,9 @@
         </div>
 
         <div class="patient-profile">
-          <div class="avatar-circle" id="sel-avatar">A</div>
+          <div class="avatar-circle" id="sel-avatar">P</div>
           <div>
-            <div style="font-weight:700; font-size:13.5px;" id="sel-name-id">Ahmad K. (2026OK001234)</div>
+            <div style="font-weight:700; font-size:13.5px;" id="sel-name-id">Patient 1 (2026OK001234)</div>
             <div style="font-size:11.5px; color:var(--text-muted);">Currently Selected Patient</div>
           </div>
         </div>
@@ -807,7 +879,7 @@
           </div>
           <div class="info-item">
             <label>Follow-up</label>
-            <span id="sel-followup">2026-12-24</span>
+            <span id="sel-followup">2026-12-28</span>
           </div>
           <div class="info-item info-full">
             <label>Diagnosis</label>
@@ -819,7 +891,7 @@
           </div>
           <div class="info-item">
             <label>First Visit</label>
-            <span id="sel-firstvisit">2026-11-28</span>
+            <span id="sel-firstvisit">2026-12-14</span>
           </div>
         </div>
       </div>
@@ -829,19 +901,17 @@
   </div>
 
   <script>
-    // Firebase Configuration
     const firebaseConfig = {
       databaseURL: "https://smart-splint-monitor-default-rtdb.firebaseio.com"
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    // Sample Patient Records
-    const patients = [
+    let patients = [
       {
         id: "2026OK001234",
-        name: "Ahmad K.",
-        initial: "A",
+        name: "Patient 1",
+        initial: "P",
         age: 45,
         diagnosis: "Distal Radius Fracture (AO A2.2)",
         fullDiagnosis: "Distal Radius Fx (AO A2.2, Simple Extra-articular)",
@@ -849,13 +919,13 @@
         color: "#3b82f6",
         battery: "74%",
         sn: "ID: SN-20260628",
-        followup: "2026-12-24",
-        firstVisit: "2026-11-28"
+        followup: "2026-12-28",
+        firstVisit: "2026-12-14"
       },
       {
         id: "2026OK001235",
-        name: "Lina M.",
-        initial: "L",
+        name: "Patient 2",
+        initial: "P",
         age: 62,
         diagnosis: "Distal Radius Fracture (AO C1.3)",
         fullDiagnosis: "Distal Radius Fx (AO C1.3, Intra-articular)",
@@ -863,13 +933,13 @@
         color: "#f59e0b",
         battery: "88%",
         sn: "ID: SN-20260714",
-        followup: "2026-12-18",
-        firstVisit: "2026-11-20"
+        followup: "2026-12-22",
+        firstVisit: "2026-12-05"
       },
       {
         id: "2026OK001236",
-        name: "Omar S.",
-        initial: "O",
+        name: "Patient 3",
+        initial: "P",
         age: 38,
         diagnosis: "Distal Radius Fracture (AO B1.1)",
         fullDiagnosis: "Distal Radius Fx (AO B1.1, Partial Articular)",
@@ -877,8 +947,8 @@
         color: "#3b82f6",
         battery: "91%",
         sn: "ID: SN-20260802",
-        followup: "2026-12-29",
-        firstVisit: "2026-12-01"
+        followup: "2026-12-30",
+        firstVisit: "2026-12-08"
       }
     ];
 
@@ -888,7 +958,6 @@
     let simTimer = null;
     const csvRows = [["Timestamp", "AvgPressure_mmHg", "Temp_C", "Humidity_Pct", "ServoAngle", "Laser"]];
 
-    // Login Handler
     document.getElementById("login-form").addEventListener("submit", function (e) {
       e.preventDefault();
       const email = document.getElementById("email").value.trim();
@@ -897,7 +966,7 @@
         document.getElementById("login-screen").style.display = "none";
         document.getElementById("app-container").style.display = "grid";
         initCharts();
-        renderPatients();
+        loadPatientsFromFirebase();
         listenToFirebase();
       } else {
         document.getElementById("login-error").style.display = "block";
@@ -914,27 +983,111 @@
       el.classList.add("active");
       if (tabName === "telemetry") {
         document.getElementById("live-splint-card").scrollIntoView({ behavior: "smooth" });
+      } else if (tabName === "patients") {
+        document.getElementById("patients-card").scrollIntoView({ behavior: "smooth" });
       }
     }
 
-    // Render Patient Table
+    function loadPatientsFromFirebase() {
+      db.ref("patients").on("value", (snap) => {
+        const data = snap.val();
+        if (data && Array.isArray(data) && data.length > 0) {
+          patients = data;
+        } else if (data && typeof data === "object") {
+          patients = Object.values(data);
+        }
+        renderPatients(document.getElementById("patient-search").value.toLowerCase());
+        selectPatient(Math.min(selectedIdx, patients.length - 1));
+      });
+    }
+
+    function openPatientForm(editIdx = -1) {
+      const panel = document.getElementById("patient-form-panel");
+      panel.style.display = "block";
+      document.getElementById("edit-index").value = editIdx;
+
+      if (editIdx >= 0 && patients[editIdx]) {
+        const p = patients[editIdx];
+        document.getElementById("form-panel-title").innerText = `Edit User / Patient (${p.name})`;
+        document.getElementById("p-name").value = p.name;
+        document.getElementById("p-id").value = p.id;
+        document.getElementById("p-age").value = p.age;
+        document.getElementById("p-diag").value = p.fullDiagnosis || p.diagnosis;
+        document.getElementById("p-status").value = p.status;
+        document.getElementById("p-battery").value = p.battery || "85%";
+      } else {
+        document.getElementById("form-panel-title").innerText = "Add New User / Patient Profile";
+        document.getElementById("patient-form").reset();
+        document.getElementById("p-battery").value = "85%";
+      }
+    }
+
+    function closePatientForm() {
+      document.getElementById("patient-form-panel").style.display = "none";
+    }
+
+    function savePatient(e) {
+      e.preventDefault();
+      const editIdx = Number(document.getElementById("edit-index").value);
+      const name = document.getElementById("p-name").value.trim();
+      const id = document.getElementById("p-id").value.trim();
+      const age = Number(document.getElementById("p-age").value);
+      const diag = document.getElementById("p-diag").value.trim();
+      const status = document.getElementById("p-status").value;
+      const battery = document.getElementById("p-battery").value.trim() || "85%";
+      const today = new Date().toISOString().split("T")[0];
+
+      const record = {
+        id,
+        name,
+        initial: name ? name.charAt(0).toUpperCase() : "U",
+        age,
+        diagnosis: diag,
+        fullDiagnosis: diag,
+        status,
+        color: status === "Follow-up Required" ? "#f59e0b" : "#10b981",
+        battery: battery.endsWith("%") ? battery : battery + "%",
+        sn: "ID: SN-ESP32-SPLINT",
+        followup: "2026-12-28",
+        firstVisit: editIdx >= 0 && patients[editIdx]?.firstVisit ? patients[editIdx].firstVisit : today
+      };
+
+      if (editIdx >= 0) {
+        patients[editIdx] = record;
+        selectedIdx = editIdx;
+        logAdjustment(`Updated Patient Profile: ${name}`);
+      } else {
+        patients.unshift(record);
+        selectedIdx = 0;
+        logAdjustment(`Added New Patient Profile: ${name}`);
+      }
+
+      db.ref("patients").set(patients);
+      renderPatients();
+      selectPatient(selectedIdx);
+      closePatientForm();
+    }
+
     function renderPatients(filter = "") {
       const tbody = document.getElementById("patient-table-body");
       tbody.innerHTML = "";
-      patients
-        .filter(p => p.id.toLowerCase().includes(filter) || p.name.toLowerCase().includes(filter))
-        .forEach((p, idx) => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>${p.id}</td>
-            <td><strong>${p.name}</strong></td>
-            <td>${p.age}</td>
-            <td>${p.diagnosis}</td>
-            <td><span class="status-pill"><span class="dot" style="background:${p.color};"></span>${p.status}</span></td>
-            <td><button class="link-btn" onclick="selectPatient(${idx})">View Details</button></td>
-          `;
-          tbody.appendChild(tr);
-        });
+      patients.forEach((p, idx) => {
+        const matches = p.id.toLowerCase().includes(filter) || p.name.toLowerCase().includes(filter);
+        if (!matches) return;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.id}</td>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.age}</td>
+          <td>${p.diagnosis}</td>
+          <td><span class="status-pill"><span class="dot" style="background:${p.color};"></span>${p.status}</span></td>
+          <td>
+            <button class="link-btn" onclick="selectPatient(${idx})">View Details</button>
+            <button class="link-btn" onclick="openPatientForm(${idx})">Edit</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function filterPatients() {
@@ -943,6 +1096,7 @@
     }
 
     function selectPatient(idx) {
+      if (!patients[idx]) return;
       selectedIdx = idx;
       const p = patients[idx];
       document.getElementById("dev-battery").innerText = p.battery;
@@ -950,15 +1104,15 @@
       document.getElementById("sel-avatar").innerText = p.initial;
       document.getElementById("sel-name-id").innerText = `${p.name} (${p.id})`;
       document.getElementById("sel-followup").innerText = p.followup;
-      document.getElementById("sel-diagnosis").innerText = p.fullDiagnosis;
+      document.getElementById("sel-diagnosis").innerText = p.fullDiagnosis || p.diagnosis;
       document.getElementById("sel-firstvisit").innerText = p.firstVisit;
     }
 
     function cyclePatient() {
+      if (patients.length === 0) return;
       selectPatient((selectedIdx + 1) % patients.length);
     }
 
-    // Charts
     let pressureChart;
     function initCharts() {
       new Chart(document.getElementById("statusDonut"), {
@@ -1001,7 +1155,6 @@
       });
     }
 
-    // Firebase Real-Time Sync
     function listenToFirebase() {
       db.ref("telemetry").on("value", (snap) => {
         const d = snap.val();
@@ -1086,7 +1239,6 @@
       logAdjustment(`Laser Therapy Module: ${laserState ? "Enabled" : "Disabled"}`);
     }
 
-    // Demo Simulator (for testing before ESP32 hardware is powered on)
     function toggleSimulator() {
       const btn = document.getElementById("sim-btn");
       if (simTimer) {
