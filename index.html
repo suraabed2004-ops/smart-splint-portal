@@ -1,89 +1,72 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Splint Clinical Portal — Physician Access</title>
+  <title>Intelligent Fixator | Smart Bone Therapy Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <style>
     :root {
-      --bg: #f3f5fa;
-      --card: #ffffff;
-      --text: #182032;
-      --muted: #64748b;
-      --border: #e5eaf3;
-      --purple: #7c5dfa;
-      --purple-2: #936eff;
-      --purple-soft: #f0ecff;
-      --teal: #14b8a6;
-      --green-bg: #e7f9f0;
-      --green-fg: #138a56;
-      --amber-bg: #fff5e5;
-      --amber-fg: #b4690e;
-      --red-bg: #ffe9ec;
-      --red-fg: #c92a42;
+      --sidebar-bg: #111927;
+      --sidebar-hover: #1e293b;
+      --primary-blue: #2563eb;
+      --primary-blue-light: #eff6ff;
+      --bg-main: #f4f6f9;
+      --card-bg: #ffffff;
+      --border-color: #e5e7eb;
+      --text-dark: #1f2937;
+      --text-muted: #6b7280;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
     }
 
     * {
       box-sizing: border-box;
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
     }
 
     body {
-      margin: 0;
-      background: linear-gradient(135deg, #eef1f8 0%, #f7f8fc 55%, #eef2f9 100%);
-      color: var(--text);
+      background: var(--bg-main);
+      color: var(--text-dark);
       min-height: 100vh;
-      padding: 24px;
     }
 
-    /* Physician Login Portal Overlay */
-    .login-screen {
-      min-height: calc(100vh - 48px);
+    /* Login Overlay */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 9999;
+      padding: 20px;
     }
 
     .login-card {
+      background: #ffffff;
       width: 100%;
-      max-width: 430px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 32px 28px;
-      box-shadow: 0 18px 45px rgba(24, 32, 50, 0.08);
+      max-width: 400px;
+      border-radius: 14px;
+      padding: 34px 30px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
     }
 
-    .login-header {
-      text-align: center;
-      margin-bottom: 24px;
+    .login-card h1 {
+      font-size: 22px;
+      color: #0f172a;
+      margin-bottom: 4px;
     }
 
-    .login-logo {
-      width: 52px;
-      height: 52px;
-      border-radius: 15px;
-      margin: 0 auto 14px;
-      background: linear-gradient(135deg, var(--purple), var(--purple-2));
-      color: #ffffff;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 1.15rem;
-      box-shadow: 0 10px 22px rgba(124, 93, 250, 0.28);
-    }
-
-    .login-header h2 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-    }
-
-    .login-header p {
-      margin: 6px 0 0;
-      font-size: 0.83rem;
-      color: var(--muted);
+    .login-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
     }
 
     .form-group {
@@ -92,1189 +75,1058 @@
 
     .form-group label {
       display: block;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
       margin-bottom: 6px;
     }
 
     .form-group input {
       width: 100%;
-      padding: 11px 13px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      font-size: 0.88rem;
-      color: var(--text);
-      background: #fafbfd;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
       outline: none;
-      transition: 0.15s;
     }
 
     .form-group input:focus {
-      border-color: var(--purple);
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(124, 93, 250, 0.12);
-    }
-
-    .login-error {
-      display: none;
-      background: var(--red-bg);
-      color: var(--red-fg);
-      border: 1px solid #f6b8c2;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.79rem;
-      font-weight: 600;
-      margin-bottom: 14px;
+      border-color: var(--primary-blue);
     }
 
     .btn-primary {
       width: 100%;
+      padding: 11px;
+      background: var(--primary-blue);
+      color: #fff;
       border: none;
-      border-radius: 11px;
-      padding: 12px;
-      background: linear-gradient(90deg, var(--purple), var(--purple-2));
-      color: #ffffff;
-      font-size: 0.9rem;
-      font-weight: 700;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 8px 18px rgba(124, 93, 250, 0.25);
-      transition: 0.15s;
+      transition: background 0.2s;
     }
 
     .btn-primary:hover {
-      opacity: 0.95;
+      background: #1d4ed8;
     }
 
-    .login-footer {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    .demo-link {
-      background: none;
-      border: none;
-      color: var(--purple);
-      font-weight: 700;
-      font-size: 0.76rem;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .demo-link:hover {
-      text-decoration: underline;
-    }
-
-    /* Main Clinical Dashboard */
-    .dashboard {
+    .login-error {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 10px;
       display: none;
-      max-width: 1260px;
-      margin: 0 auto;
-      gap: 18px;
     }
 
-    .dashboard.unlocked {
-      display: grid;
+    /* Main 3-Column App Layout */
+    #app-container {
+      display: none;
+      min-height: 100vh;
+      grid-template-columns: 230px 1fr 290px;
     }
 
-    .header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 22px;
+    /* Left Sidebar */
+    .sidebar {
+      background: var(--sidebar-bg);
+      color: #f9fafb;
+      padding: 24px 14px;
       display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      box-shadow: 0 6px 24px rgba(24, 32, 50, 0.04);
     }
 
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      padding: 0 10px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 18px;
     }
 
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--purple), var(--purple-2));
+    .brand h2 {
+      font-size: 17px;
+      font-weight: 700;
       color: #ffffff;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.95rem;
-      box-shadow: 0 6px 14px rgba(124, 93, 250, 0.25);
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
+    .brand span {
+      font-size: 11px;
+      color: #9ca3af;
+      display: block;
+      margin-top: 3px;
     }
 
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.8rem;
-      color: var(--muted);
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    .header-meta {
+    .nav-item {
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: #d1d5db;
+      cursor: pointer;
+      transition: 0.2s;
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.8rem;
-      color: var(--muted);
+      justify-content: space-between;
     }
 
-    .meta-pill {
-      background: #f8f9fc;
-      border: 1px solid var(--border);
-      padding: 5px 11px;
-      border-radius: 999px;
-      color: var(--text);
+    .nav-item:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: var(--primary-blue);
+      color: #ffffff;
       font-weight: 600;
     }
 
-    .btn-ghost {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--purple);
-      color: var(--purple);
-      background: var(--purple-soft);
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+      font-size: 12px;
+      color: #9ca3af;
     }
 
     .btn-logout {
-      border: 1px solid #f6b8c2;
-      background: var(--red-bg);
-      color: var(--red-fg);
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 7px;
       cursor: pointer;
+      font-size: 12px;
+    }
+
+    /* Center Content Area */
+    .main-content {
+      padding: 22px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    /* Overview Card */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr 180px;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .donut-wrap {
+      width: 125px;
+      height: 125px;
+      margin: auto;
+    }
+
+    .status-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #374151;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .total-counter {
+      text-align: center;
+      border-left: 1px solid var(--border-color);
+      padding-left: 16px;
+    }
+
+    .total-counter small {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .total-counter .big-num {
+      font-size: 36px;
+      font-weight: 800;
+      color: #111827;
+      margin: 4px 0;
+    }
+
+    /* Search & Tables */
+    .search-input {
+      padding: 7px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 12.5px;
+      width: 220px;
+      outline: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border-color);
+      letter-spacing: 0.4px;
+    }
+
+    td {
+      padding: 11px 8px;
+      border-bottom: 1px solid #f3f4f6;
+      color: #1f2937;
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .link-btn {
+      color: var(--primary-blue);
+      background: none;
+      border: none;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .badge-success {
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .badge-warning {
+      color: #d97706;
+      font-weight: 600;
+    }
+
+    /* Live ESP32 Telemetry & Controls Section */
+    .telemetry-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric-box {
+      background: #f9fafb;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .metric-box span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .metric-box strong {
+      font-size: 20px;
+      color: #111827;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .fsr-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .fsr-chip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .fsr-chip small {
+      font-size: 10.5px;
+      color: #1e40af;
+      display: block;
+      font-weight: 600;
+    }
+
+    .fsr-chip b {
+      font-size: 13px;
+      color: #111827;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm.active-blue {
+      background: var(--primary-blue);
+      color: #fff;
+      border-color: var(--primary-blue);
+    }
+
+    .btn-sm.laser-on {
+      background: #dc2626;
+      color: #fff;
+      border-color: #dc2626;
+    }
+
+    /* Right Panel (Current Device Information) */
+    .right-panel {
+      background: var(--card-bg);
+      border-left: 1px solid var(--border-color);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .panel-top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .battery-box {
+      text-align: center;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .battery-pct {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--primary-blue);
+      line-height: 1.1;
+    }
+
+    .battery-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .patient-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #111827;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 10px;
+      padding: 16px 0;
+      font-size: 12px;
+    }
+
+    .info-item label {
+      display: block;
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .info-item span {
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .info-full {
+      grid-column: span 2;
     }
 
     .live-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--green-bg);
-      color: var(--green-fg);
-      font-weight: 700;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-    }
-
-    .live-badge.offline {
-      background: var(--red-bg);
-      color: var(--red-fg);
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .top-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-    }
-
-    .bottom-grid {
-      display: grid;
-      grid-template-columns: 1.65fr 1fr;
-      gap: 18px;
-      align-items: stretch;
-    }
-
-    .right-stack {
-      display: grid;
-      gap: 18px;
-    }
-
-    .log-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px 22px;
-      box-shadow: 0 6px 24px rgba(24, 32, 50, 0.04);
-    }
-
-    .log-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      max-height: 220px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 9px 10px;
-      border-bottom: 1px solid #eef2f7;
-      white-space: nowrap;
-    }
-
-    th {
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      background: #fafbfd;
-      position: sticky;
-      top: 0;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px 22px;
-      box-shadow: 0 6px 24px rgba(24, 32, 50, 0.04);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .card-icon {
-      color: #9aa4b8;
-      font-size: 1rem;
-    }
-
-    .pressure-body {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .ring {
-      --pct: 66%;
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      background: conic-gradient(var(--purple) var(--pct), #ece9fb 0);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      position: relative;
-    }
-
-    .ring::before {
-      content: "";
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: #ffffff;
-      position: absolute;
-    }
-
-    .ring-text {
-      position: relative;
-      z-index: 1;
-      text-align: center;
-      line-height: 1.1;
-    }
-
-    .ring-num {
-      display: block;
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .ring-unit {
-      font-size: 0.7rem;
-      color: var(--muted);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 20px;
+      background: #ecfdf5;
+      color: #059669;
       font-weight: 600;
     }
 
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: var(--green-bg);
-      color: var(--green-fg);
-    }
-
-    .tag.warn { background: var(--amber-bg); color: var(--amber-fg); }
-    .tag.alert { background: var(--red-bg); color: var(--red-fg); }
-
-    .range-hint {
-      margin-top: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #475569;
-    }
-
-    .trend-note {
-      margin-top: 4px;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    .metric-big {
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--text);
-      margin: 4px 0 12px;
-      line-height: 1.1;
-    }
-
-    .metric-footer {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 600;
-      flex-wrap: wrap;
-    }
-
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .live-dot-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--purple);
-    }
-
-    .chart-box {
-      position: relative;
-      height: 275px;
-      width: 100%;
-    }
-
-    .alert-banner {
-      background: var(--green-bg);
-      border: 1px solid #bcebd4;
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      color: var(--green-fg);
-    }
-
-    .alert-banner.warn {
-      background: var(--amber-bg);
-      border-color: #f6d59f;
-      color: var(--amber-fg);
-    }
-
-    .alert-banner.alert {
-      background: var(--red-bg);
-      border-color: #f6b8c2;
-      color: var(--red-fg);
-    }
-
-    .alert-title {
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
-    .alert-sub {
-      font-size: 0.76rem;
-      opacity: 0.92;
-      margin-top: 2px;
-    }
-
-    .mode-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 10px 0 14px;
-      font-size: 0.82rem;
-    }
-
-    .mode-pill {
-      background: var(--purple-soft);
-      color: var(--purple);
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 7px;
-      margin-left: 6px;
-    }
-
-    .switch-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .switch {
-      position: relative;
-      width: 40px;
-      height: 22px;
-      display: inline-block;
-    }
-
-    .switch input { display: none; }
-
-    .slider-track {
-      position: absolute;
-      inset: 0;
-      background: #cbd5e1;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .slider-track::before {
-      content: "";
-      position: absolute;
-      width: 16px;
-      height: 16px;
-      left: 3px;
-      bottom: 3px;
-      background: #fff;
-      border-radius: 50%;
-      transition: 0.2s;
-    }
-
-    .switch input:checked + .slider-track {
-      background: var(--purple);
-    }
-
-    .switch input:checked + .slider-track::before {
-      transform: translateX(18px);
-    }
-
-    .angle-label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .angle-label strong {
-      color: var(--text);
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--purple);
-      cursor: pointer;
-      margin: 6px 0;
-    }
-
-    .scale-ends {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .preset-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .preset-btn {
-      border: 1px solid var(--border);
-      background: #f8f9fc;
-      color: #334155;
-      border-radius: 9px;
-      padding: 8px 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .preset-btn:hover {
-      border-color: var(--purple);
-      color: var(--purple);
-    }
-
-    .preset-btn.active {
-      background: linear-gradient(90deg, #7c5dfa, #9b6dff);
-      color: #ffffff;
-      border-color: transparent;
-    }
-
-    @media (max-width: 1120px) {
-      .top-grid {
-        grid-template-columns: repeat(2, 1fr);
+    @media (max-width: 1100px) {
+      #app-container {
+        grid-template-columns: 200px 1fr;
+      }
+      .right-panel {
+        grid-column: span 2;
+        border-left: none;
+        border-top: 1px solid var(--border-color);
       }
     }
 
-    @media (max-width: 960px) {
-      .top-grid, .bottom-grid {
+    @media (max-width: 768px) {
+      #app-container {
         grid-template-columns: 1fr;
+      }
+      .right-panel {
+        grid-column: span 1;
+      }
+      .overview-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .total-counter {
+        border-left: none;
+        padding-left: 0;
+      }
+      .telemetry-metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .fsr-grid {
+        grid-template-columns: repeat(3, 1fr);
       }
     }
   </style>
 </head>
 <body>
-  <!-- Physician Login Gate -->
-  <section id="loginScreen" class="login-screen">
+
+  <!-- Login Screen -->
+  <div id="login-screen">
     <div class="login-card">
-      <div class="login-header">
-        <div class="login-logo">SP</div>
-        <h2>Physician Clinical Portal</h2>
-        <p>Authorized Medical Access • Smart Wrist Splint System</p>
-      </div>
-
-      <form id="loginForm">
+      <h1>Intelligent Fixator</h1>
+      <p>Smart Bone Therapy — Clinical Monitoring Portal</p>
+      <form id="login-form">
         <div class="form-group">
-          <label for="docEmail">Physician ID / Clinical Email</label>
-          <input id="docEmail" type="text" placeholder="doctor@splint.jo" required />
+          <label>Physician Email</label>
+          <input type="email" id="email" value="doctor@splint.jo" required />
         </div>
-
         <div class="form-group">
-          <label for="docPass">Access Passcode</label>
-          <input id="docPass" type="password" placeholder="••••••••" required />
+          <label>Password</label>
+          <input type="password" id="password" value="Splint2026" required />
         </div>
-
-        <div id="loginError" class="login-error">Invalid physician credentials. Please verify your ID and passcode.</div>
-
-        <button class="btn-primary" type="submit">Sign In to Patient Console</button>
+        <button type="submit" class="btn-primary">Sign In to Portal</button>
+        <div class="login-error" id="login-error">Invalid credentials. Use doctor@splint.jo / Splint2026</div>
       </form>
-
-      <div class="login-footer">
-        <span>Encrypted Clinical Session</span>
-        <button id="fillDemoBtn" class="demo-link" type="button">Fill Physician Credentials</button>
-      </div>
     </div>
-  </section>
+  </div>
 
-  <!-- Main Dashboard (Hidden until authenticated) -->
-  <div id="dashboardApp" class="dashboard">
-    <header class="header">
-      <div class="brand">
-        <div class="brand-icon">SP</div>
-        <div>
-          <h1>Smart Splint IoT Monitor</h1>
-          <p>Patient: Case #042 • Distal Radius Splint • Attending: Dr. Attending Physician</p>
+  <!-- Main Dashboard -->
+  <div id="app-container">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <h2>Intelligent Fixator</h2>
+          <span>Smart Bone Therapy</span>
         </div>
+        <ul class="nav-list">
+          <li class="nav-item active" onclick="switchTab('dashboard', this)">Dashboard</li>
+          <li class="nav-item" onclick="switchTab('patients', this)">Patient Records</li>
+          <li class="nav-item" onclick="switchTab('telemetry', this)">Live Splint Telemetry</li>
+          <li class="nav-item" onclick="switchTab('devices', this)">Device Management</li>
+          <li class="nav-item" onclick="switchTab('system', this)">System Management</li>
+        </ul>
       </div>
-
-      <div class="header-meta">
-        <span id="connBadge" class="live-badge">
-          <span class="dot"></span>
-          <span id="connText">Connected</span>
-        </span>
-        <span class="meta-pill">Telemetry: <strong id="streamStatus">Awaiting Data</strong></span>
-        <span>Updated: <strong id="lastUpdated">Just Now</strong></span>
-        <button id="exportCsvBtn" class="btn-ghost" type="button">Export CSV</button>
-        <button id="logoutBtn" class="btn-logout" type="button">Sign Out</button>
+      <div class="sidebar-footer">
+        <div>Dr. Attending Physician</div>
+        <div style="font-size:11px; color:#6b7280;">Orthopedics & Rehab Unit</div>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
       </div>
-    </header>
+    </aside>
 
-    <section class="top-grid">
-      <div class="card">
-        <div class="card-top">
-          <h2 class="card-title">Internal Pressure</h2>
-          <span class="card-icon">◎</span>
+    <!-- Center Workspace -->
+    <main class="main-content">
+      <!-- 1. System Status Overview -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">System Status Overview</div>
+          <span class="live-badge" id="firebase-status">● Firebase Connected</span>
         </div>
-        <div class="pressure-body">
-          <div id="pressureRing" class="ring" style="--pct: 66%;">
-            <div class="ring-text">
-              <span id="pressureVal" class="ring-num">20</span>
-              <span class="ring-unit">mmHg</span>
-            </div>
+        <div class="overview-grid">
+          <div class="donut-wrap">
+            <canvas id="statusDonut"></canvas>
           </div>
-          <div>
-            <span id="pressureTag" class="tag"><span class="dot"></span> Normal</span>
-            <div class="range-hint">Target: 15–25 mmHg</div>
-            <div id="pressureTrend" class="trend-note">→ Stable</div>
+          <div class="status-legend">
+            <div class="legend-row"><span class="dot" style="background:#3b82f6;"></span> Online Devices (72%)</div>
+            <div class="legend-row"><span class="dot" style="background:#f59e0b;"></span> Offline Devices (18%)</div>
+            <div class="legend-row"><span class="dot" style="background:#9ca3af;"></span> Standby Devices (10%)</div>
+          </div>
+          <div class="total-counter">
+            <small>60% Total Active Yesterday | 2%</small>
+            <div class="big-num">121</div>
+            <small>21% &nbsp;&nbsp; 19%</small>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <div class="card-top">
-          <h2 class="card-title">Skin Temperature</h2>
-          <span class="card-icon">🌡</span>
+      <!-- 2. Live ESP32 Splint Telemetry & Remote Actuation -->
+      <section class="card" id="live-splint-card">
+        <div class="card-header">
+          <div class="card-title">Live Smart Wrist Splint Telemetry (ESP32 Real-Time)</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-sm" id="sim-btn" onclick="toggleSimulator()">Start Demo Stream</button>
+            <button class="btn-sm" onclick="exportCSV()">Export CSV</button>
+          </div>
         </div>
-        <div class="metric-big"><span id="tempVal">34.0</span> °C</div>
-        <div class="metric-footer">
-          <span id="tempTag" class="tag"><span class="dot"></span> Optimal</span>
-          <span>32.0–35.5 °C</span>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="card-top">
-          <h2 class="card-title">Relative Humidity</h2>
-          <span class="card-icon">💧</span>
+        <div class="telemetry-metrics">
+          <div class="metric-box">
+            <span>Avg Interface Pressure</span>
+            <strong id="val-pressure">18.5 mmHg</strong>
+          </div>
+          <div class="metric-box">
+            <span>Skin Temp (DHT11 Avg)</span>
+            <strong id="val-temp">35.2 °C</strong>
+          </div>
+          <div class="metric-box">
+            <span>Microclimate Humidity</span>
+            <strong id="val-hum">42 %</strong>
+          </div>
+          <div class="metric-box">
+            <span>3x Parallel Servos</span>
+            <strong id="val-angle">75° (Manual)</strong>
+          </div>
         </div>
-        <div class="metric-big"><span id="humidityVal">55</span>%</div>
-        <div class="metric-footer">
-          <span id="humidityTag" class="tag"><span class="dot"></span> Normal</span>
-          <span>40–65%</span>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="card-top">
-          <h2 class="card-title">Actual Servo Angle</h2>
-          <span class="card-icon">⚙</span>
+        <!-- 6x FSR 402 Readings -->
+        <div class="fsr-grid">
+          <div class="fsr-chip"><small>FSR 1 (Forearm)</small><b id="p1">18.0</b></div>
+          <div class="fsr-chip"><small>FSR 2 (Forearm)</small><b id="p2">18.2</b></div>
+          <div class="fsr-chip"><small>FSR 3 (Wrist)</small><b id="p3">19.1</b></div>
+          <div class="fsr-chip"><small>FSR 4 (Wrist)</small><b id="p4">18.9</b></div>
+          <div class="fsr-chip"><small>FSR 5 (Palm)</small><b id="p5">18.4</b></div>
+          <div class="fsr-chip"><small>FSR 6 (Palm)</small><b id="p6">18.4</b></div>
         </div>
-        <div class="metric-big"><span id="actualAngleVal">75</span>°</div>
-        <div class="metric-footer">
-          <span id="servoSyncTag" class="tag"><span class="dot"></span> Synced</span>
-          <span>Target: <strong id="targetAngleEcho">75°</strong></span>
-        </div>
-      </div>
-    </section>
 
-    <section class="bottom-grid">
-      <div class="card">
-        <div class="chart-header">
-          <h2 class="card-title">Real-Time Pressure History (mmHg)</h2>
-          <span class="live-dot-label"><span class="dot"></span> Live Sensor Data</span>
+        <!-- Servo & Laser Controls -->
+        <div class="controls-bar">
+          <div class="control-group">
+            <strong>Servo Mode:</strong>
+            <button class="btn-sm active-blue" id="btn-manual" onclick="setServoMode('Manual')">Manual</button>
+            <button class="btn-sm" id="btn-auto" onclick="setServoMode('Auto')">Auto (15–25 mmHg)</button>
+          </div>
+          <div class="control-group">
+            <strong>Target Angle:</strong>
+            <input type="range" id="angle-slider" min="0" max="180" value="75" oninput="document.getElementById('slider-lbl').innerText=this.value+'°'" onchange="updateServoAngle(this.value)" />
+            <span id="slider-lbl" style="font-weight:700; min-width:36px;">75°</span>
+          </div>
+          <div class="control-group">
+            <strong>Laser Therapy:</strong>
+            <button class="btn-sm" id="btn-laser" onclick="toggleLaser()">Laser: OFF</button>
+          </div>
         </div>
-        <div class="chart-box">
+
+        <div style="height: 180px;">
           <canvas id="pressureChart"></canvas>
         </div>
-      </div>
+      </section>
 
-      <div class="right-stack">
-        <div class="card">
-          <div class="card-top">
-            <h2 class="card-title">Smart Clinical Alerts</h2>
-          </div>
-          <div id="alertBox" class="alert-banner">
-            <div>✓</div>
-            <div>
-              <div id="alertTitle" class="alert-title">All Vitals Within Safe Clinical Range</div>
-              <div id="alertSub" class="alert-sub">No swelling or pressure abnormalities detected</div>
-            </div>
-          </div>
+      <!-- 3. Patient Files Table -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Patient Files</div>
+          <input type="text" class="search-input" id="patient-search" placeholder="Search by Outpatient ID or Name" onkeyup="filterPatients()" />
         </div>
-
-        <div class="card">
-          <div class="card-top">
-            <h2 class="card-title">Servo Tension Control</h2>
-          </div>
-
-          <div class="mode-row">
-            <div>Mode: <span id="modeBadge" class="mode-pill">Auto</span></div>
-            <div class="switch-wrap">
-              <span>Auto</span>
-              <label class="switch">
-                <input id="manualToggle" type="checkbox" />
-                <span class="slider-track"></span>
-              </label>
-              <span>Manual</span>
-            </div>
-          </div>
-
-          <div class="angle-label">
-            <span>Target Angle</span>
-            <strong id="angleLabel">75°</strong>
-          </div>
-          <input id="angleSlider" type="range" min="0" max="180" step="1" value="75" />
-          <div class="scale-ends">
-            <span>0° (Release)</span>
-            <span>90°</span>
-            <span>180° (Max)</span>
-          </div>
-
-          <div class="preset-row">
-            <button class="preset-btn" data-angle="0" type="button">Release (0°)</button>
-            <button class="preset-btn active" data-angle="75" type="button">Standard (75°)</button>
-            <button class="preset-btn" data-angle="135" type="button">Tighten (135°)</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="log-card">
-      <div class="log-header">
-        <h2 class="card-title">Live Telemetry & Event Log</h2>
-        <button id="clearLogBtn" class="btn-ghost" type="button">Clear Log</button>
-      </div>
-      <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Time</th>
-              <th>Pressure (mmHg)</th>
-              <th>Temp (°C)</th>
-              <th>Humidity (%)</th>
-              <th>Servo Angle</th>
+              <th>Outpatient ID</th>
+              <th>Name</th>
+              <th>Age</th>
+              <th>Diagnosis</th>
               <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
-          <tbody id="logBody">
+          <tbody id="patient-table-body"></tbody>
+        </table>
+      </section>
+
+      <!-- 4. Recent Remote Adjustments -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Remote Adjustments</div>
+        </div>
+        <table>
+          <thead>
             <tr>
-              <td colspan="6" style="color: var(--muted); text-align: center;">Waiting for live telemetry updates from Firebase...</td>
+              <th>Date</th>
+              <th>Adjustment Type</th>
+              <th>Physician</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="adjustments-body">
+            <tr>
+              <td>2026-12-10</td>
+              <td>Servo Bank: Pressure Calibration (75°)</td>
+              <td>Dr. Attending Physician</td>
+              <td><span class="badge-success">Success</span></td>
+            </tr>
+            <tr>
+              <td>2026-12-09</td>
+              <td>Overall Angle Correction</td>
+              <td>Dr. Attending Physician</td>
+              <td><span class="badge-success">Success</span></td>
+            </tr>
+            <tr>
+              <td>2026-12-08</td>
+              <td>Lateral Tension Relief (-15°)</td>
+              <td>Dr. Attending Physician</td>
+              <td><span class="badge-warning">Partial Success</span></td>
             </tr>
           </tbody>
         </table>
+      </section>
+    </main>
+
+    <!-- Right Device & Selected Patient Panel -->
+    <aside class="right-panel">
+      <div>
+        <div class="panel-top-header">
+          <span>Current Device Information</span>
+          <span style="font-size:11px; color:#6b7280;">IOT-ESP32</span>
+        </div>
+
+        <div class="battery-box">
+          <div class="battery-pct" id="dev-battery">74%</div>
+          <div class="battery-sub">Battery Level</div>
+          <div style="font-size:11px; color:#9ca3af; margin-top:2px;" id="dev-sn">ID: SN-20260628</div>
+        </div>
+
+        <div class="patient-profile">
+          <div class="avatar-circle" id="sel-avatar">A</div>
+          <div>
+            <div style="font-weight:700; font-size:13.5px;" id="sel-name-id">Ahmad K. (2026OK001234)</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">Currently Selected Patient</div>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Department</label>
+            <span>Orthopedics Clinic</span>
+          </div>
+          <div class="info-item">
+            <label>Follow-up</label>
+            <span id="sel-followup">2026-12-24</span>
+          </div>
+          <div class="info-item info-full">
+            <label>Diagnosis</label>
+            <span id="sel-diagnosis">Distal Radius Fx (AO A2.2, Simple Extra-articular)</span>
+          </div>
+          <div class="info-item">
+            <label>Attending Physician</label>
+            <span>Dr. Attending</span>
+          </div>
+          <div class="info-item">
+            <label>First Visit</label>
+            <span id="sel-firstvisit">2026-11-28</span>
+          </div>
+        </div>
       </div>
-    </section>
+
+      <button class="btn-primary" onclick="cyclePatient()">Switch Patient File</button>
+    </aside>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    // Physician Access Credentials
-    const PHYSICIAN_USER = "doctor@splint.jo";
-    const PHYSICIAN_PASS = "Splint2026";
-    const SESSION_KEY = "smart_splint_physician_auth";
-
-    const loginScreen = document.getElementById("loginScreen");
-    const dashboardApp = document.getElementById("dashboardApp");
-    const loginForm = document.getElementById("loginForm");
-    const docEmailInput = document.getElementById("docEmail");
-    const docPassInput = document.getElementById("docPass");
-    const loginError = document.getElementById("loginError");
-    const fillDemoBtn = document.getElementById("fillDemoBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-
-    function setAuthenticated(isAuth) {
-      if (isAuth) {
-        sessionStorage.setItem(SESSION_KEY, "1");
-        loginScreen.style.display = "none";
-        dashboardApp.classList.add("unlocked");
-      } else {
-        sessionStorage.removeItem(SESSION_KEY);
-        dashboardApp.classList.remove("unlocked");
-        loginScreen.style.display = "flex";
-      }
-    }
-
-    if (sessionStorage.getItem(SESSION_KEY) === "1") {
-      setAuthenticated(true);
-    }
-
-    fillDemoBtn.addEventListener("click", () => {
-      docEmailInput.value = PHYSICIAN_USER;
-      docPassInput.value = PHYSICIAN_PASS;
-      loginError.style.display = "none";
-    });
-
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const enteredUser = docEmailInput.value.trim().toLowerCase();
-      const enteredPass = docPassInput.value.trim();
-
-      if (enteredUser === PHYSICIAN_USER.toLowerCase() && enteredPass === PHYSICIAN_PASS) {
-        loginError.style.display = "none";
-        setAuthenticated(true);
-      } else {
-        loginError.style.display = "block";
-      }
-    });
-
-    logoutBtn.addEventListener("click", () => {
-      docPassInput.value = "";
-      setAuthenticated(false);
-    });
-
-    // Firebase Realtime Database Setup
+  <script>
+    // Firebase Configuration
     const firebaseConfig = {
-      apiKey: "AIzaSyA-6WAbGTBwFV_zPPatJ_q7sSGq0-Z_f6w",
-      authDomain: "smart-splint-monitor.firebaseapp.com",
-      databaseURL: "https://smart-splint-monitor-default-rtdb.firebaseio.com",
-      projectId: "smart-splint-monitor",
-      storageBucket: "smart-splint-monitor.firebasestorage.app",
-      messagingSenderId: "20110940488",
-      appId: "1:20110940488:web:cf0b80c5132c980e0d7b7d",
-      measurementId: "G-QKSZZM753W"
+      databaseURL: "https://smart-splint-monitor-default-rtdb.firebaseio.com"
     };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
-    const connBadge = document.getElementById("connBadge");
-    const connText = document.getElementById("connText");
-    const streamStatusEl = document.getElementById("streamStatus");
-    const lastUpdatedEl = document.getElementById("lastUpdated");
-
-    const pressureRing = document.getElementById("pressureRing");
-    const pressureValEl = document.getElementById("pressureVal");
-    const pressureTag = document.getElementById("pressureTag");
-    const pressureTrendEl = document.getElementById("pressureTrend");
-
-    const tempValEl = document.getElementById("tempVal");
-    const tempTag = document.getElementById("tempTag");
-
-    const humidityValEl = document.getElementById("humidityVal");
-    const humidityTag = document.getElementById("humidityTag");
-
-    const actualAngleValEl = document.getElementById("actualAngleVal");
-    const targetAngleEchoEl = document.getElementById("targetAngleEcho");
-    const servoSyncTag = document.getElementById("servoSyncTag");
-
-    const alertBox = document.getElementById("alertBox");
-    const alertTitle = document.getElementById("alertTitle");
-    const alertSub = document.getElementById("alertSub");
-
-    const manualToggle = document.getElementById("manualToggle");
-    const modeBadge = document.getElementById("modeBadge");
-    const angleLabel = document.getElementById("angleLabel");
-    const angleSlider = document.getElementById("angleSlider");
-    const presetButtons = document.querySelectorAll(".preset-btn");
-
-    const logBody = document.getElementById("logBody");
-    const clearLogBtn = document.getElementById("clearLogBtn");
-    const exportCsvBtn = document.getElementById("exportCsvBtn");
-
-    let currentTargetAngle = 75;
-    let currentActualAngle = 75;
-    const historyRows = [];
-
-    const labels = ["0s", "10s", "20s", "30s", "40s", "50s", "60s"];
-    const seriesData = [18.5, 20.2, 21.4, 19.6, 22.0, 18.8, 20.0];
-
-    const ctx = document.getElementById("pressureChart").getContext("2d");
-    const grad = ctx.createLinearGradient(0, 0, ctx.canvas.width, 0);
-    grad.addColorStop(0, "#7c5dfa");
-    grad.addColorStop(0.5, "#6b8afd");
-    grad.addColorStop(1, "#14b8a6");
-
-    const pressureChart = new Chart(ctx, {
-      type: "line",
-      data: {
-        labels,
-        datasets: [{
-          label: "Pressure (mmHg)",
-          data: seriesData,
-          borderColor: grad,
-          borderWidth: 3,
-          tension: 0.42,
-          pointRadius: 2,
-          pointHoverRadius: 6,
-          fill: true,
-          backgroundColor: "rgba(124, 93, 250, 0.08)"
-        }]
+    // Sample Patient Records
+    const patients = [
+      {
+        id: "2026OK001234",
+        name: "Ahmad K.",
+        initial: "A",
+        age: 45,
+        diagnosis: "Distal Radius Fracture (AO A2.2)",
+        fullDiagnosis: "Distal Radius Fx (AO A2.2, Simple Extra-articular)",
+        status: "Recovering",
+        color: "#3b82f6",
+        battery: "74%",
+        sn: "ID: SN-20260628",
+        followup: "2026-12-24",
+        firstVisit: "2026-11-28"
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: { duration: 250 },
-        plugins: { legend: { display: false } },
-        scales: {
-          y: {
-            min: 0,
-            max: 45,
-            ticks: { stepSize: 10, color: "#8c96aa", font: { size: 11 } },
-            grid: { color: "#eef1f7" }
-          },
-          x: {
-            ticks: { color: "#8c96aa", font: { size: 11 } },
-            grid: { display: false }
+      {
+        id: "2026OK001235",
+        name: "Lina M.",
+        initial: "L",
+        age: 62,
+        diagnosis: "Distal Radius Fracture (AO C1.3)",
+        fullDiagnosis: "Distal Radius Fx (AO C1.3, Intra-articular)",
+        status: "Follow-up Required",
+        color: "#f59e0b",
+        battery: "88%",
+        sn: "ID: SN-20260714",
+        followup: "2026-12-18",
+        firstVisit: "2026-11-20"
+      },
+      {
+        id: "2026OK001236",
+        name: "Omar S.",
+        initial: "O",
+        age: 38,
+        diagnosis: "Distal Radius Fracture (AO B1.1)",
+        fullDiagnosis: "Distal Radius Fx (AO B1.1, Partial Articular)",
+        status: "Recovering",
+        color: "#3b82f6",
+        battery: "91%",
+        sn: "ID: SN-20260802",
+        followup: "2026-12-29",
+        firstVisit: "2026-12-01"
+      }
+    ];
+
+    let selectedIdx = 0;
+    let laserState = false;
+    let currentMode = "Manual";
+    let simTimer = null;
+    const csvRows = [["Timestamp", "AvgPressure_mmHg", "Temp_C", "Humidity_Pct", "ServoAngle", "Laser"]];
+
+    // Login Handler
+    document.getElementById("login-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const pass = document.getElementById("password").value.trim();
+      if (email === "doctor@splint.jo" && pass === "Splint2026") {
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("app-container").style.display = "grid";
+        initCharts();
+        renderPatients();
+        listenToFirebase();
+      } else {
+        document.getElementById("login-error").style.display = "block";
+      }
+    });
+
+    function logout() {
+      document.getElementById("app-container").style.display = "none";
+      document.getElementById("login-screen").style.display = "flex";
+    }
+
+    function switchTab(tabName, el) {
+      document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
+      el.classList.add("active");
+      if (tabName === "telemetry") {
+        document.getElementById("live-splint-card").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    // Render Patient Table
+    function renderPatients(filter = "") {
+      const tbody = document.getElementById("patient-table-body");
+      tbody.innerHTML = "";
+      patients
+        .filter(p => p.id.toLowerCase().includes(filter) || p.name.toLowerCase().includes(filter))
+        .forEach((p, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${p.id}</td>
+            <td><strong>${p.name}</strong></td>
+            <td>${p.age}</td>
+            <td>${p.diagnosis}</td>
+            <td><span class="status-pill"><span class="dot" style="background:${p.color};"></span>${p.status}</span></td>
+            <td><button class="link-btn" onclick="selectPatient(${idx})">View Details</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    function filterPatients() {
+      const q = document.getElementById("patient-search").value.toLowerCase();
+      renderPatients(q);
+    }
+
+    function selectPatient(idx) {
+      selectedIdx = idx;
+      const p = patients[idx];
+      document.getElementById("dev-battery").innerText = p.battery;
+      document.getElementById("dev-sn").innerText = p.sn;
+      document.getElementById("sel-avatar").innerText = p.initial;
+      document.getElementById("sel-name-id").innerText = `${p.name} (${p.id})`;
+      document.getElementById("sel-followup").innerText = p.followup;
+      document.getElementById("sel-diagnosis").innerText = p.fullDiagnosis;
+      document.getElementById("sel-firstvisit").innerText = p.firstVisit;
+    }
+
+    function cyclePatient() {
+      selectPatient((selectedIdx + 1) % patients.length);
+    }
+
+    // Charts
+    let pressureChart;
+    function initCharts() {
+      new Chart(document.getElementById("statusDonut"), {
+        type: "doughnut",
+        data: {
+          labels: ["Online", "Offline", "Standby"],
+          datasets: [{
+            data: [72, 18, 10],
+            backgroundColor: ["#3b82f6", "#f59e0b", "#d1d5db"],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          cutout: "72%",
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      pressureChart = new Chart(document.getElementById("pressureChart"), {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [{
+            label: "Average Interface Pressure (mmHg)",
+            data: [],
+            borderColor: "#2563eb",
+            backgroundColor: "rgba(37, 99, 235, 0.1)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 45, title: { display: true, text: "mmHg" } }
           }
         }
-      }
-    });
-
-    function setTag(el, state, text) {
-      el.className = "tag" + (state === "warn" ? " warn" : state === "alert" ? " alert" : "");
-      el.innerHTML = `<span class="dot"></span> ${text}`;
+      });
     }
 
-    function updateServoSyncUI() {
-      targetAngleEchoEl.textContent = `${currentTargetAngle}°`;
-      const diff = Math.abs(currentTargetAngle - currentActualAngle);
-      if (diff <= 3) {
-        setTag(servoSyncTag, "ok", "Synced");
+    // Firebase Real-Time Sync
+    function listenToFirebase() {
+      db.ref("telemetry").on("value", (snap) => {
+        const d = snap.val();
+        if (!d) return;
+
+        const pAvg = Number(d.current_value || 0).toFixed(1);
+        const temp = Number(d.temperature || 0).toFixed(1);
+        const hum = Number(d.humidity || 0).toFixed(0);
+        const ang = d.servo_angle ?? 75;
+        const lsr = d.laser_status || "OFF";
+
+        document.getElementById("val-pressure").innerText = `${pAvg} mmHg`;
+        document.getElementById("val-temp").innerText = `${temp} °C`;
+        document.getElementById("val-hum").innerText = `${hum} %`;
+        document.getElementById("val-angle").innerText = `${ang}° (${currentMode})`;
+
+        if (d.pressures) {
+          for (let i = 1; i <= 6; i++) {
+            const val = d.pressures["p" + i];
+            if (val !== undefined) {
+              document.getElementById("p" + i).innerText = Number(val).toFixed(1);
+            }
+          }
+        }
+
+        laserState = lsr === "ON";
+        const lBtn = document.getElementById("btn-laser");
+        lBtn.innerText = `Laser: ${lsr}`;
+        lBtn.classList.toggle("laser-on", laserState);
+
+        const now = new Date().toLocaleTimeString();
+        if (pressureChart) {
+          pressureChart.data.labels.push(now);
+          pressureChart.data.datasets[0].data.push(Number(pAvg));
+          if (pressureChart.data.labels.length > 20) {
+            pressureChart.data.labels.shift();
+            pressureChart.data.datasets[0].data.shift();
+          }
+          pressureChart.update("none");
+        }
+
+        csvRows.push([now, pAvg, temp, hum, ang, lsr]);
+      });
+
+      db.ref("servo_control/mode").on("value", (s) => {
+        if (s.val()) {
+          currentMode = s.val();
+          document.getElementById("btn-manual").classList.toggle("active-blue", currentMode === "Manual");
+          document.getElementById("btn-auto").classList.toggle("active-blue", currentMode === "Auto");
+        }
+      });
+    }
+
+    function logAdjustment(typeText) {
+      const tbody = document.getElementById("adjustments-body");
+      const today = new Date().toISOString().split("T")[0];
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${today}</td>
+        <td>${typeText}</td>
+        <td>Dr. Attending Physician</td>
+        <td><span class="badge-success">Success</span></td>
+      `;
+      tbody.prepend(tr);
+    }
+
+    function setServoMode(mode) {
+      currentMode = mode;
+      db.ref("servo_control/mode").set(mode);
+      logAdjustment(`Servo Mode Switched to ${mode}`);
+    }
+
+    function updateServoAngle(val) {
+      const angle = Number(val);
+      db.ref("servo_control/target_angle").set(angle);
+      logAdjustment(`Parallel Servos Target Angle: ${angle}°`);
+    }
+
+    function toggleLaser() {
+      laserState = !laserState;
+      db.ref("laser_control/enabled").set(laserState);
+      logAdjustment(`Laser Therapy Module: ${laserState ? "Enabled" : "Disabled"}`);
+    }
+
+    // Demo Simulator (for testing before ESP32 hardware is powered on)
+    function toggleSimulator() {
+      const btn = document.getElementById("sim-btn");
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+        btn.innerText = "Start Demo Stream";
+        btn.classList.remove("active-blue");
       } else {
-        setTag(servoSyncTag, "warn", `Adjusting (${diff}°)`);
+        btn.innerText = "Stop Demo Stream";
+        btn.classList.add("active-blue");
+        simTimer = setInterval(() => {
+          const base = 17 + Math.random() * 6;
+          db.ref("telemetry").update({
+            current_value: Number(base.toFixed(1)),
+            temperature: Number((34.8 + Math.random() * 1.1).toFixed(1)),
+            humidity: Math.round(40 + Math.random() * 8),
+            servo_angle: Number(document.getElementById("angle-slider").value),
+            laser_status: laserState ? "ON" : "OFF",
+            pressures: {
+              p1: Number((base - 0.5).toFixed(1)),
+              p2: Number((base - 0.2).toFixed(1)),
+              p3: Number((base + 0.6).toFixed(1)),
+              p4: Number((base + 0.4).toFixed(1)),
+              p5: Number((base - 0.1).toFixed(1)),
+              p6: Number((base - 0.2).toFixed(1))
+            }
+          });
+        }, 2500);
       }
     }
 
-    function updateAngleUI(angle) {
-      const clamped = Math.max(0, Math.min(180, Math.round(Number(angle) || 0)));
-      currentTargetAngle = clamped;
-      angleSlider.value = clamped;
-      angleLabel.textContent = `${clamped}°`;
-      presetButtons.forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.angle) === clamped);
-      });
-      updateServoSyncUI();
+    function exportCSV() {
+      const content = "data:text/csv;charset=utf-8," + csvRows.map(e => e.join(",")).join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(content));
+      link.setAttribute("download", "smart_splint_telemetry.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
-
-    function appendLogRow(row) {
-      historyRows.unshift(row);
-      if (historyRows.length > 50) historyRows.pop();
-
-      const recent = historyRows.slice(0, 12);
-      logBody.innerHTML = recent.map((r) => `
-        <tr>
-          <td>${r.time}</td>
-          <td>${r.pressure}</td>
-          <td>${r.temp}</td>
-          <td>${r.humidity}</td>
-          <td>${r.angle}°</td>
-          <td><span class="tag ${r.statusClass}"><span class="dot"></span> ${r.statusText}</span></td>
-        </tr>
-      `).join("");
-    }
-
-    clearLogBtn.addEventListener("click", () => {
-      historyRows.length = 0;
-      logBody.innerHTML = `<tr><td colspan="6" style="color: var(--muted); text-align: center;">Log cleared. Waiting for new updates...</td></tr>`;
-    });
-
-    exportCsvBtn.addEventListener("click", () => {
-      if (!historyRows.length) return;
-      const headers = ["Time", "Pressure_mmHg", "Temperature_C", "Humidity_Pct", "Servo_Angle_Deg", "Status"];
-      const lines = [headers.join(",")];
-      [...historyRows].reverse().forEach((r) => {
-        lines.push([r.time, r.pressure, r.temp, r.humidity, r.angle, `"${r.statusText}"`].join(","));
-      });
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `smart-splint-telemetry-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    async function pushServoCommand(angle, forceManual = true) {
-      const clamped = Math.max(0, Math.min(180, Math.round(Number(angle) || 0)));
-      updateAngleUI(clamped);
-      if (forceManual && !manualToggle.checked) {
-        manualToggle.checked = true;
-        modeBadge.textContent = "Manual";
-      }
-      const modeStr = manualToggle.checked ? "Manual" : "Auto";
-      try {
-        await set(ref(db, "servo_control"), {
-          mode: modeStr,
-          target_angle: clamped
-        });
-        lastUpdatedEl.textContent = "Just Now";
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    manualToggle.addEventListener("change", async () => {
-      const modeStr = manualToggle.checked ? "Manual" : "Auto";
-      modeBadge.textContent = modeStr;
-      try {
-        await set(ref(db, "servo_control/mode"), modeStr);
-      } catch (e) {
-        console.error(e);
-      }
-    });
-
-    angleSlider.addEventListener("input", () => {
-      updateAngleUI(angleSlider.value);
-    });
-
-    angleSlider.addEventListener("change", () => {
-      pushServoCommand(angleSlider.value, true);
-    });
-
-    presetButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        pushServoCommand(btn.dataset.angle, true);
-      });
-    });
-
-    onValue(ref(db, "servo_control"), (snap) => {
-      if (!snap.exists()) return;
-      const ctrl = snap.val();
-      if (ctrl.mode) {
-        const isMan = String(ctrl.mode).toLowerCase() === "manual";
-        manualToggle.checked = isMan;
-        modeBadge.textContent = isMan ? "Manual" : "Auto";
-      }
-      if (ctrl.target_angle !== undefined) {
-        updateAngleUI(ctrl.target_angle);
-      }
-    });
-
-    onValue(ref(db, "telemetry"), (snap) => {
-      connBadge.className = "live-badge";
-      connText.textContent = "Connected";
-      if (!snap.exists()) {
-        streamStatusEl.textContent = "No Telemetry Node";
-        return;
-      }
-
-      const d = snap.val();
-      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      lastUpdatedEl.textContent = timeStr;
-      streamStatusEl.textContent = "Streaming Live";
-
-      let alerts = [];
-      let warns = [];
-
-      const rawP = d.current_value !== undefined ? d.current_value : d.pressure;
-      let pDisplay = pressureValEl.textContent;
-      if (rawP !== undefined && !Number.isNaN(Number(rawP))) {
-        const p = Number(rawP);
-        pDisplay = Number.isInteger(p) ? `${p}` : p.toFixed(1);
-        pressureValEl.textContent = pDisplay;
-        const pct = Math.max(4, Math.min(100, (p / 30) * 100));
-        pressureRing.style.setProperty("--pct", `${pct}%`);
-
-        const prev = seriesData[seriesData.length - 1];
-        pressureTrendEl.textContent = p > prev ? "↗ Increasing" : p < prev ? "↘ Decreasing" : "→ Stable";
-
-        if (p > 30) {
-          setTag(pressureTag, "alert", "High Alert");
-          alerts.push(`Internal pressure (${p} mmHg) above 30 mmHg limit`);
-        } else if (p < 15 || p > 25) {
-          setTag(pressureTag, "warn", "Out of Target");
-          warns.push(`Internal pressure (${p} mmHg) outside 15–25 mmHg`);
-        } else {
-          setTag(pressureTag, "ok", "Normal");
-        }
-
-        seriesData.push(p);
-        if (seriesData.length > 15) seriesData.shift();
-        pressureChart.data.labels = seriesData.map((_, idx) => `${idx * 10}s`);
-        pressureChart.update();
-      }
-
-      let tDisplay = tempValEl.textContent;
-      if (d.temperature !== undefined && !Number.isNaN(Number(d.temperature))) {
-        const t = Number(d.temperature);
-        tDisplay = t.toFixed(1);
-        tempValEl.textContent = tDisplay;
-        if (t > 37.5) {
-          setTag(tempTag, "alert", "Elevated");
-          alerts.push(`Skin temperature (${t.toFixed(1)} °C) elevated`);
-        } else if (t < 32.0 || t > 35.5) {
-          setTag(tempTag, "warn", "Watch");
-          warns.push(`Skin temperature (${t.toFixed(1)} °C) outside 32.0–35.5 °C`);
-        } else {
-          setTag(tempTag, "ok", "Optimal");
-        }
-      }
-
-      let hDisplay = humidityValEl.textContent;
-      if (d.humidity !== undefined && !Number.isNaN(Number(d.humidity))) {
-        const h = Number(d.humidity);
-        hDisplay = `${Math.round(h)}`;
-        humidityValEl.textContent = hDisplay;
-        if (h > 75) {
-          setTag(humidityTag, "alert", "High Moisture");
-          alerts.push(`Relative humidity (${Math.round(h)}%) too high`);
-        } else if (h < 40 || h > 65) {
-          setTag(humidityTag, "warn", "Watch");
-          warns.push(`Relative humidity (${Math.round(h)}%) outside 40–65%`);
-        } else {
-          setTag(humidityTag, "ok", "Normal");
-        }
-      }
-
-      if (d.servo_angle !== undefined && !Number.isNaN(Number(d.servo_angle))) {
-        currentActualAngle = Math.max(0, Math.min(180, Math.round(Number(d.servo_angle))));
-        actualAngleValEl.textContent = `${currentActualAngle}`;
-        if (!manualToggle.checked) {
-          updateAngleUI(currentActualAngle);
-        } else {
-          updateServoSyncUI();
-        }
-      }
-
-      let statusClass = "";
-      let statusText = "Normal";
-
-      if (alerts.length > 0) {
-        alertBox.className = "alert-banner alert";
-        alertTitle.textContent = "Clinical Alert Detected";
-        alertSub.textContent = alerts.join(" • ");
-        statusClass = "alert";
-        statusText = "Alert";
-      } else if (warns.length > 0) {
-        alertBox.className = "alert-banner warn";
-        alertTitle.textContent = "Parameter Outside Optimal Band";
-        alertSub.textContent = warns.join(" • ");
-        statusClass = "warn";
-        statusText = "Watch";
-      } else {
-        alertBox.className = "alert-banner";
-        alertTitle.textContent = "All Vitals Within Safe Clinical Range";
-        alertSub.textContent = "No swelling or pressure abnormalities detected";
-      }
-
-      appendLogRow({
-        time: timeStr,
-        pressure: pDisplay,
-        temp: tDisplay,
-        humidity: hDisplay,
-        angle: currentActualAngle,
-        statusClass,
-        statusText
-      });
-    }, () => {
-      connBadge.className = "live-badge offline";
-      connText.textContent = "Disconnected";
-      streamStatusEl.textContent = "Error";
-    });
   </script>
 </body>
 </html>
