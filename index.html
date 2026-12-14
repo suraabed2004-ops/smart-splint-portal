@@ -1,1284 +1,261 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Intelligent Fixator | Smart Bone Therapy Portal</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  <style>
-    :root {
-      --sidebar-bg: #111927;
-      --sidebar-hover: #1e293b;
-      --primary-blue: #2563eb;
-      --bg-main: #f4f6f9;
-      --card-bg: #ffffff;
-      --border-color: #e5e7eb;
-      --text-dark: #1f2937;
-      --text-muted: #6b7280;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-    }
-
-    body {
-      background: var(--bg-main);
-      color: var(--text-dark);
-      min-height: 100vh;
-    }
-
-    /* Login Overlay */
-    #login-screen {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 20px;
-    }
-
-    .login-card {
-      background: #ffffff;
-      width: 100%;
-      max-width: 400px;
-      border-radius: 14px;
-      padding: 34px 30px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
-    }
-
-    .login-card h1 {
-      font-size: 22px;
-      color: #0f172a;
-      margin-bottom: 4px;
-    }
-
-    .login-card p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 22px;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: #374151;
-      margin-bottom: 5px;
-    }
-
-    .form-group input,
-    .form-group select {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 13.5px;
-      outline: none;
-      background: #fff;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus {
-      border-color: var(--primary-blue);
-    }
-
-    .btn-primary {
-      width: 100%;
-      padding: 11px;
-      background: var(--primary-blue);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .btn-primary:hover {
-      background: #1d4ed8;
-    }
-
-    .login-error {
-      color: var(--danger);
-      font-size: 12px;
-      margin-top: 10px;
-      display: none;
-    }
-
-    /* Main 3-Column App Layout */
-    #app-container {
-      display: none;
-      min-height: 100vh;
-      grid-template-columns: 230px 1fr 290px;
-    }
-
-    /* Left Sidebar */
-    .sidebar {
-      background: var(--sidebar-bg);
-      color: #f9fafb;
-      padding: 24px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .brand {
-      padding: 0 10px 24px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 18px;
-    }
-
-    .brand h2 {
-      font-size: 17px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .brand span {
-      font-size: 11px;
-      color: #9ca3af;
-      display: block;
-      margin-top: 3px;
-    }
-
-    .nav-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .nav-item {
-      padding: 11px 14px;
-      border-radius: 8px;
-      font-size: 13.5px;
-      color: #d1d5db;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .nav-item:hover {
-      background: var(--sidebar-hover);
-      color: #fff;
-    }
-
-    .nav-item.active {
-      background: var(--primary-blue);
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    .sidebar-footer {
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 14px;
-      font-size: 12px;
-      color: #9ca3af;
-    }
-
-    .btn-logout {
-      width: 100%;
-      margin-top: 10px;
-      padding: 8px;
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      border-radius: 7px;
-      cursor: pointer;
-      font-size: 12px;
-    }
-
-    /* Center Content Area */
-    .main-content {
-      padding: 22px 24px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 18px 20px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-dark);
-    }
-
-    /* Overview Card */
-    .overview-grid {
-      display: grid;
-      grid-template-columns: 140px 1fr 180px;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .donut-wrap {
-      width: 125px;
-      height: 125px;
-      margin: auto;
-    }
-
-    .status-legend {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      font-size: 13px;
-    }
-
-    .legend-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: #374151;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .total-counter {
-      text-align: center;
-      border-left: 1px solid var(--border-color);
-      padding-left: 16px;
-    }
-
-    .total-counter small {
-      font-size: 11px;
-      color: var(--text-muted);
-      display: block;
-    }
-
-    .total-counter .big-num {
-      font-size: 36px;
-      font-weight: 800;
-      color: #111827;
-      margin: 4px 0;
-    }
-
-    /* Search, Add Button & Tables */
-    .table-actions-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .search-input {
-      padding: 7px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 12.5px;
-      width: 210px;
-      outline: none;
-    }
-
-    .add-patient-panel {
-      display: none;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .add-patient-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-    }
-
-    th {
-      text-align: left;
-      font-size: 11px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border-color);
-      letter-spacing: 0.4px;
-    }
-
-    td {
-      padding: 11px 8px;
-      border-bottom: 1px solid #f3f4f6;
-      color: #1f2937;
-      vertical-align: middle;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-      font-size: 12px;
-    }
-
-    .link-btn {
-      color: var(--primary-blue);
-      background: none;
-      border: none;
-      font-weight: 600;
-      font-size: 12px;
-      cursor: pointer;
-      margin-right: 8px;
-    }
-
-    .link-btn:hover {
-      text-decoration: underline;
-    }
-
-    .badge-success {
-      color: #059669;
-      font-weight: 600;
-    }
-
-    .badge-warning {
-      color: #d97706;
-      font-weight: 600;
-    }
-
-    /* Live ESP32 Telemetry & Controls Section */
-    .telemetry-metrics {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .metric-box {
-      background: #f9fafb;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 12px;
-    }
-
-    .metric-box span {
-      font-size: 11px;
-      color: var(--text-muted);
-      display: block;
-    }
-
-    .metric-box strong {
-      font-size: 20px;
-      color: #111827;
-      margin-top: 4px;
-      display: block;
-    }
-
-    .fsr-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .fsr-chip {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-
-    .fsr-chip small {
-      font-size: 10.5px;
-      color: #1e40af;
-      display: block;
-      font-weight: 600;
-    }
-
-    .fsr-chip b {
-      font-size: 13px;
-      color: #111827;
-    }
-
-    .controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .control-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-    }
-
-    .btn-sm {
-      padding: 6px 12px;
-      border-radius: 7px;
-      border: 1px solid #d1d5db;
-      background: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-sm.active-blue {
-      background: var(--primary-blue);
-      color: #fff;
-      border-color: var(--primary-blue);
-    }
-
-    .btn-sm.laser-on {
-      background: #dc2626;
-      color: #fff;
-      border-color: #dc2626;
-    }
-
-    /* Right Panel (Current Device Information) */
-    .right-panel {
-      background: var(--card-bg);
-      border-left: 1px solid var(--border-color);
-      padding: 22px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .panel-top-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-dark);
-    }
-
-    .battery-box {
-      text-align: center;
-      padding: 18px 0;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .battery-pct {
-      font-size: 38px;
-      font-weight: 800;
-      color: var(--primary-blue);
-      line-height: 1.1;
-    }
-
-    .battery-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .patient-profile {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .avatar-circle {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #111827;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 15px;
-      flex-shrink: 0;
-    }
-
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px 10px;
-      padding: 16px 0;
-      font-size: 12px;
-    }
-
-    .info-item label {
-      display: block;
-      color: var(--text-muted);
-      font-size: 11px;
-      margin-bottom: 2px;
-    }
-
-    .info-item span {
-      font-weight: 600;
-      color: #1f2937;
-    }
-
-    .info-full {
-      grid-column: span 2;
-    }
-
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      padding: 4px 9px;
-      border-radius: 20px;
-      background: #ecfdf5;
-      color: #059669;
-      font-weight: 600;
-    }
-
-    @media (max-width: 1100px) {
-      #app-container {
-        grid-template-columns: 200px 1fr;
+#include <WiFi.h>
+#include <HTTPClient.h>
+#include <ArduinoJson.h>
+#include <ESP32Servo.h>
+#include <DHT.h>
+
+// ===================== Wi-Fi & Firebase Config =====================
+const char* WIFI_SSID     = "YOUR_WIFI_SSID";
+const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
+const char* FIREBASE_URL  = "https://smart-splint-monitor-default-rtdb.firebaseio.com";
+
+// ===================== Pin Definitions =====================
+// 6x FSR 402 on ADC1 pins (safe with Wi-Fi)
+const int FSR_PINS[6] = {32, 33, 34, 35, 36, 39};
+
+// 2x DHT11 sensors
+#define DHT1_PIN 4
+#define DHT2_PIN 5
+#define DHT_TYPE DHT11
+DHT dht1(DHT1_PIN, DHT_TYPE);
+DHT dht2(DHT2_PIN, DHT_TYPE);
+
+// 3x Parallel Servo Motors
+const int SERVO_PINS[3] = {18, 19, 23};
+Servo servos[3];
+
+// Laser Module (S -> GPIO 25)
+const int LASER_PIN = 25;
+
+// ===================== Control & Safety State =====================
+String servoMode = "Manual";
+int targetAngle = 75;
+int currentAngle = 75;
+
+// Auto pressure target range (mmHg)
+const float MIN_PRESSURE_MMHG = 15.0;
+const float MAX_PRESSURE_MMHG = 25.0;
+
+// Laser timer & safety limits
+bool laserEnabledCmd = false;
+unsigned long laserDurationSecCmd = 30;
+bool laserActive = false;
+unsigned long laserStartTime = 0;
+unsigned long laserDurationMs = 30000;
+const unsigned long MAX_LASER_SAFETY_MS = 60000; // 60s hard safety cap
+
+// Timing intervals
+unsigned long lastSensorMs = 0;
+unsigned long lastFirebaseSyncMs = 0;
+const unsigned long SENSOR_INTERVAL_MS = 500;
+const unsigned long FIREBASE_INTERVAL_MS = 2000;
+
+// Latest sensor readings
+float pressuresMmHg[6] = {0, 0, 0, 0, 0, 0};
+float avgPressureMmHg = 0.0;
+float avgTempC = 35.0;
+float avgHumidityPct = 42.0;
+
+// ===================== Helper: FSR ADC to mmHg =====================
+float adcToMmHg(int rawAdc) {
+  // Map typical 12-bit ADC range (0..4095) into clinical interface range (0..45 mmHg)
+  // Adjust calibration factor if needed after physical testing on the splint
+  if (rawAdc <= 40) return 0.0;
+  float mmhg = (rawAdc / 4095.0f) * 45.0f;
+  if (mmhg < 0.0f) mmhg = 0.0f;
+  if (mmhg > 45.0f) mmhg = 45.0f;
+  return mmhg;
+}
+
+// ===================== Helper: Apply Servo Angle to All 3 Servos =====================
+void writeAllServos(int angle) {
+  angle = constrain(angle, 0, 180);
+  currentAngle = angle;
+  for (int i = 0; i < 3; i++) {
+    servos[i].write(currentAngle);
+  }
+}
+
+// ===================== Helper: Laser Timer & Auto Shutoff =====================
+void updateLaserState() {
+  if (laserEnabledCmd && !laserActive) {
+    laserActive = true;
+    laserStartTime = millis();
+    laserDurationMs = (laserDurationSecCmd > 0)
+      ? min(laserDurationSecCmd * 1000UL, MAX_LASER_SAFETY_MS)
+      : MAX_LASER_SAFETY_MS;
+    digitalWrite(LASER_PIN, HIGH);
+  } else if (!laserEnabledCmd && laserActive) {
+    laserActive = false;
+    digitalWrite(LASER_PIN, LOW);
+  }
+
+  if (laserActive && (millis() - laserStartTime >= laserDurationMs)) {
+    laserActive = false;
+    laserEnabledCmd = false;
+    digitalWrite(LASER_PIN, LOW);
+  }
+}
+
+// ===================== Helper: Read All Sensors =====================
+void readSensors() {
+  float sumP = 0.0f;
+  for (int i = 0; i < 6; i++) {
+    int raw = analogRead(FSR_PINS[i]);
+    pressuresMmHg[i] = adcToMmHg(raw);
+    sumP += pressuresMmHg[i];
+  }
+  avgPressureMmHg = sumP / 6.0f;
+
+  float t1 = dht1.readTemperature();
+  float h1 = dht1.readHumidity();
+  float t2 = dht2.readTemperature();
+  float h2 = dht2.readHumidity();
+
+  float tempSum = 0.0f;
+  int tempCount = 0;
+  if (!isnan(t1)) { tempSum += t1; tempCount++; }
+  if (!isnan(t2)) { tempSum += t2; tempCount++; }
+  if (tempCount > 0) avgTempC = tempSum / tempCount;
+
+  float humSum = 0.0f;
+  int humCount = 0;
+  if (!isnan(h1)) { humSum += h1; humCount++; }
+  if (!isnan(h2)) { humSum += h2; humCount++; }
+  if (humCount > 0) avgHumidityPct = humSum / humCount;
+
+  // Auto servo adjustment when in Auto mode
+  if (servoMode == "Auto") {
+    if (avgPressureMmHg > MAX_PRESSURE_MMHG && currentAngle > 0) {
+      writeAllServos(currentAngle - 2); // Release tension slightly
+    } else if (avgPressureMmHg < MIN_PRESSURE_MMHG && currentAngle < 180) {
+      writeAllServos(currentAngle + 2); // Increase tension slightly
+    }
+  } else {
+    if (currentAngle != targetAngle) {
+      writeAllServos(targetAngle);
+    }
+  }
+}
+
+// ===================== Wi-Fi Connection =====================
+void connectWiFi() {
+  if (WiFi.status() == WL_CONNECTED) return;
+
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  int attempts = 0;
+  while (WiFi.status() != WL_CONNECTED && attempts < 20) {
+    delay(300);
+    attempts++;
+  }
+}
+
+// ===================== Firebase: Fetch Controls =====================
+void fetchFirebaseControls() {
+  if (WiFi.status() != WL_CONNECTED) return;
+
+  HTTPClient http;
+  String url = String(FIREBASE_URL) + "/.json";
+  http.begin(url);
+  int httpCode = http.GET();
+
+  if (httpCode > 0 && httpCode == HTTP_CODE_OK) {
+    String payload = http.getString();
+    StaticJsonDocument<1024> doc;
+    DeserializationError err = deserializeJson(doc, payload);
+    if (!err) {
+      if (doc["servo_control"]["mode"].is<const char*>()) {
+        servoMode = String(doc["servo_control"]["mode"].as<const char*>());
       }
-      .right-panel {
-        grid-column: span 2;
-        border-left: none;
-        border-top: 1px solid var(--border-color);
+      if (doc["servo_control"]["target_angle"].is<int>()) {
+        targetAngle = constrain(doc["servo_control"]["target_angle"].as<int>(), 0, 180);
+      }
+      if (doc["laser_control"]["enabled"].is<bool>()) {
+        laserEnabledCmd = doc["laser_control"]["enabled"].as<bool>();
+      }
+      if (doc["laser_control"]["duration_sec"].is<unsigned long>()) {
+        laserDurationSecCmd = doc["laser_control"]["duration_sec"].as<unsigned long>();
       }
     }
+  }
+  http.end();
+}
 
-    @media (max-width: 768px) {
-      #app-container {
-        grid-template-columns: 1fr;
-      }
-      .right-panel {
-        grid-column: span 1;
-      }
-      .overview-grid {
-        grid-template-columns: 1fr;
-        text-align: center;
-      }
-      .total-counter {
-        border-left: none;
-        padding-left: 0;
-      }
-      .telemetry-metrics {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .fsr-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-      .add-patient-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
-</head>
-<body>
+// ===================== Firebase: Push Telemetry =====================
+void pushTelemetryToFirebase() {
+  if (WiFi.status() != WL_CONNECTED) return;
 
-  <!-- Login Screen -->
-  <div id="login-screen">
-    <div class="login-card">
-      <h1>Intelligent Fixator</h1>
-      <p>Smart Bone Therapy — Clinical Monitoring Portal</p>
-      <form id="login-form">
-        <div class="form-group">
-          <label>Physician Email</label>
-          <input type="email" id="email" value="doctor@splint.jo" required />
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="password" value="Splint2026" required />
-        </div>
-        <button type="submit" class="btn-primary">Sign In to Portal</button>
-        <div class="login-error" id="login-error">Invalid credentials. Use doctor@splint.jo / Splint2026</div>
-      </form>
-    </div>
-  </div>
+  StaticJsonDocument<512> doc;
+  doc["current_value"] = round(avgPressureMmHg * 10.0f) / 10.0f;
+  doc["temperature"]   = round(avgTempC * 10.0f) / 10.0f;
+  doc["humidity"]      = (int)round(avgHumidityPct);
+  doc["servo_angle"]   = currentAngle;
+  doc["servo_mode"]    = servoMode;
+  doc["laser_status"]  = laserActive ? "ON" : "OFF";
 
-  <!-- Main Dashboard -->
-  <div id="app-container">
-    <!-- Left Navigation Sidebar -->
-    <aside class="sidebar">
-      <div>
-        <div class="brand">
-          <h2>Intelligent Fixator</h2>
-          <span>Smart Bone Therapy</span>
-        </div>
-        <ul class="nav-list">
-          <li class="nav-item active" onclick="switchTab('dashboard', this)">Dashboard</li>
-          <li class="nav-item" onclick="switchTab('patients', this)">Patient Records</li>
-          <li class="nav-item" onclick="switchTab('telemetry', this)">Live Splint Telemetry</li>
-          <li class="nav-item" onclick="switchTab('devices', this)">Device Management</li>
-          <li class="nav-item" onclick="switchTab('system', this)">System Management</li>
-        </ul>
-      </div>
-      <div class="sidebar-footer">
-        <div>Dr. Attending Physician</div>
-        <div style="font-size:11px; color:#6b7280;">Orthopedics & Rehab Unit</div>
-        <button class="btn-logout" onclick="logout()">Sign Out</button>
-      </div>
-    </aside>
+  JsonObject pObj = doc.createNestedObject("pressures");
+  for (int i = 0; i < 6; i++) {
+    pObj["p" + String(i + 1)] = round(pressuresMmHg[i] * 10.0f) / 10.0f;
+  }
 
-    <!-- Center Workspace -->
-    <main class="main-content">
-      <!-- 1. System Status Overview -->
-      <section class="card">
-        <div class="card-header">
-          <div class="card-title">System Status Overview</div>
-          <span class="live-badge" id="firebase-status">● Firebase Connected</span>
-        </div>
-        <div class="overview-grid">
-          <div class="donut-wrap">
-            <canvas id="statusDonut"></canvas>
-          </div>
-          <div class="status-legend">
-            <div class="legend-row"><span class="dot" style="background:#3b82f6;"></span> Online Devices (72%)</div>
-            <div class="legend-row"><span class="dot" style="background:#f59e0b;"></span> Offline Devices (18%)</div>
-            <div class="legend-row"><span class="dot" style="background:#9ca3af;"></span> Standby Devices (10%)</div>
-          </div>
-          <div class="total-counter">
-            <small>60% Total Active Yesterday | 2%</small>
-            <div class="big-num">121</div>
-            <small>21% &nbsp;&nbsp; 19%</small>
-          </div>
-        </div>
-      </section>
+  String body;
+  serializeJson(doc, body);
 
-      <!-- 2. Live ESP32 Splint Telemetry & Remote Actuation -->
-      <section class="card" id="live-splint-card">
-        <div class="card-header">
-          <div class="card-title">Live Smart Wrist Splint Telemetry (ESP32 Real-Time)</div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn-sm" id="sim-btn" onclick="toggleSimulator()">Start Demo Stream</button>
-            <button class="btn-sm" onclick="exportCSV()">Export CSV</button>
-          </div>
-        </div>
+  HTTPClient http;
+  String url = String(FIREBASE_URL) + "/telemetry.json";
+  http.begin(url);
+  http.addHeader("Content-Type", "application/json");
+  http.PUT(body);
+  http.end();
+}
 
-        <div class="telemetry-metrics">
-          <div class="metric-box">
-            <span>Avg Interface Pressure</span>
-            <strong id="val-pressure">18.5 mmHg</strong>
-          </div>
-          <div class="metric-box">
-            <span>Skin Temp (DHT11 Avg)</span>
-            <strong id="val-temp">35.2 °C</strong>
-          </div>
-          <div class="metric-box">
-            <span>Microclimate Humidity</span>
-            <strong id="val-hum">42 %</strong>
-          </div>
-          <div class="metric-box">
-            <span>3x Parallel Servos</span>
-            <strong id="val-angle">75° (Manual)</strong>
-          </div>
-        </div>
+// ===================== Setup =====================
+void setup() {
+  Serial.begin(115200);
 
-        <!-- 6x FSR 402 Readings -->
-        <div class="fsr-grid">
-          <div class="fsr-chip"><small>FSR 1 (Forearm)</small><b id="p1">18.0</b></div>
-          <div class="fsr-chip"><small>FSR 2 (Forearm)</small><b id="p2">18.2</b></div>
-          <div class="fsr-chip"><small>FSR 3 (Wrist)</small><b id="p3">19.1</b></div>
-          <div class="fsr-chip"><small>FSR 4 (Wrist)</small><b id="p4">18.9</b></div>
-          <div class="fsr-chip"><small>FSR 5 (Palm)</small><b id="p5">18.4</b></div>
-          <div class="fsr-chip"><small>FSR 6 (Palm)</small><b id="p6">18.4</b></div>
-        </div>
+  // Laser safe default OFF
+  pinMode(LASER_PIN, OUTPUT);
+  digitalWrite(LASER_PIN, LOW);
 
-        <!-- Servo & Laser Controls -->
-        <div class="controls-bar">
-          <div class="control-group">
-            <strong>Servo Mode:</strong>
-            <button class="btn-sm active-blue" id="btn-manual" onclick="setServoMode('Manual')">Manual</button>
-            <button class="btn-sm" id="btn-auto" onclick="setServoMode('Auto')">Auto (15–25 mmHg)</button>
-          </div>
-          <div class="control-group">
-            <strong>Target Angle:</strong>
-            <input type="range" id="angle-slider" min="0" max="180" value="75" oninput="document.getElementById('slider-lbl').innerText=this.value+'°'" onchange="updateServoAngle(this.value)" />
-            <span id="slider-lbl" style="font-weight:700; min-width:36px;">75°</span>
-          </div>
-          <div class="control-group">
-            <strong>Laser Therapy:</strong>
-            <button class="btn-sm" id="btn-laser" onclick="toggleLaser()">Laser: OFF</button>
-          </div>
-        </div>
+  // ADC setup
+  analogReadResolution(12);
+  for (int i = 0; i < 6; i++) {
+    analogSetPinAttenuation(FSR_PINS[i], ADC_11db);
+  }
 
-        <div style="height: 180px;">
-          <canvas id="pressureChart"></canvas>
-        </div>
-      </section>
+  // DHT sensors
+  dht1.begin();
+  dht2.begin();
 
-      <!-- 3. Patient Files Table + Add/Edit User Form -->
-      <section class="card" id="patients-card">
-        <div class="card-header">
-          <div class="card-title">Patient Files</div>
-          <div class="table-actions-bar">
-            <input type="text" class="search-input" id="patient-search" placeholder="Search by Outpatient ID or Name" onkeyup="filterPatients()" />
-            <button class="btn-sm active-blue" onclick="openPatientForm()">+ Add User / Patient</button>
-          </div>
-        </div>
+  // Attach 3 parallel servos
+  ESP32PWM::allocateTimer(0);
+  ESP32PWM::allocateTimer(1);
+  ESP32PWM::allocateTimer(2);
+  ESP32PWM::allocateTimer(3);
+  for (int i = 0; i < 3; i++) {
+    servos[i].setPeriodHertz(50);
+    servos[i].attach(SERVO_PINS[i], 500, 2400);
+  }
+  writeAllServos(currentAngle);
 
-        <!-- Add or Edit User/Patient Form -->
-        <div class="add-patient-panel" id="patient-form-panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <strong style="font-size:13px;" id="form-panel-title">Add New User / Patient Profile</strong>
-            <button class="btn-sm" onclick="closePatientForm()">✕ Close</button>
-          </div>
-          <form id="patient-form" onsubmit="savePatient(event)">
-            <input type="hidden" id="edit-index" value="-1" />
-            <div class="add-patient-grid">
-              <div class="form-group">
-                <label>Full Name (User / Patient)</label>
-                <input type="text" id="p-name" placeholder="e.g., Sura" required />
-              </div>
-              <div class="form-group">
-                <label>Outpatient / Test ID</label>
-                <input type="text" id="p-id" placeholder="e.g., SPLINT-TEST-01" required />
-              </div>
-              <div class="form-group">
-                <label>Age</label>
-                <input type="number" id="p-age" min="1" max="120" placeholder="e.g., 21" required />
-              </div>
-              <div class="form-group">
-                <label>Diagnosis / Notes</label>
-                <input type="text" id="p-diag" placeholder="e.g., Distal Radius Fracture (AO A2.2)" required />
-              </div>
-              <div class="form-group">
-                <label>Status</label>
-                <select id="p-status">
-                  <option value="Recovering">Recovering</option>
-                  <option value="Follow-up Required">Follow-up Required</option>
-                  <option value="Active Splint Test">Active Splint Test</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Device Battery (%)</label>
-                <input type="text" id="p-battery" value="85%" required />
-              </div>
-            </div>
-            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
-              <button type="submit" class="btn-sm active-blue" id="save-patient-btn">Save to Dashboard & Firebase</button>
-            </div>
-          </form>
-        </div>
+  connectWiFi();
+}
 
-        <table>
-          <thead>
-            <tr>
-              <th>Outpatient ID</th>
-              <th>Name</th>
-              <th>Age</th>
-              <th>Diagnosis</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="patient-table-body"></tbody>
-        </table>
-      </section>
+// ===================== Main Loop =====================
+void loop() {
+  connectWiFi();
+  updateLaserState();
 
-      <!-- 4. Recent Remote Adjustments -->
-      <section class="card">
-        <div class="card-header">
-          <div class="card-title">Recent Remote Adjustments</div>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Adjustment Type</th>
-              <th>Physician</th>
-              <th>Result</th>
-            </tr>
-          </thead>
-          <tbody id="adjustments-body">
-            <tr>
-              <td>2026-12-14</td>
-              <td>Servo Bank: Pressure Calibration (75°)</td>
-              <td>Dr. Attending Physician</td>
-              <td><span class="badge-success">Success</span></td>
-            </tr>
-            <tr>
-              <td>2026-12-13</td>
-              <td>Overall Angle Correction</td>
-              <td>Dr. Attending Physician</td>
-              <td><span class="badge-success">Success</span></td>
-            </tr>
-            <tr>
-              <td>2026-12-12</td>
-              <td>Lateral Tension Relief (-15°)</td>
-              <td>Dr. Attending Physician</td>
-              <td><span class="badge-warning">Partial Success</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-    </main>
+  unsigned long now = millis();
+  if (now - lastSensorMs >= SENSOR_INTERVAL_MS) {
+    lastSensorMs = now;
+    readSensors();
+  }
 
-    <!-- Right Device & Selected Patient Panel -->
-    <aside class="right-panel">
-      <div>
-        <div class="panel-top-header">
-          <span>Current Device Information</span>
-          <span style="font-size:11px; color:#6b7280;">IOT-ESP32</span>
-        </div>
-
-        <div class="battery-box">
-          <div class="battery-pct" id="dev-battery">74%</div>
-          <div class="battery-sub">Battery Level</div>
-          <div style="font-size:11px; color:#9ca3af; margin-top:2px;" id="dev-sn">ID: SN-20260628</div>
-        </div>
-
-        <div class="patient-profile">
-          <div class="avatar-circle" id="sel-avatar">P</div>
-          <div>
-            <div style="font-weight:700; font-size:13.5px;" id="sel-name-id">Patient 1 (2026OK001234)</div>
-            <div style="font-size:11.5px; color:var(--text-muted);">Currently Selected Patient</div>
-          </div>
-        </div>
-
-        <div class="info-grid">
-          <div class="info-item">
-            <label>Department</label>
-            <span>Orthopedics Clinic</span>
-          </div>
-          <div class="info-item">
-            <label>Follow-up</label>
-            <span id="sel-followup">2026-12-28</span>
-          </div>
-          <div class="info-item info-full">
-            <label>Diagnosis</label>
-            <span id="sel-diagnosis">Distal Radius Fx (AO A2.2, Simple Extra-articular)</span>
-          </div>
-          <div class="info-item">
-            <label>Attending Physician</label>
-            <span>Dr. Attending</span>
-          </div>
-          <div class="info-item">
-            <label>First Visit</label>
-            <span id="sel-firstvisit">2026-12-14</span>
-          </div>
-        </div>
-      </div>
-
-      <button class="btn-primary" onclick="cyclePatient()">Switch Patient File</button>
-    </aside>
-  </div>
-
-  <script>
-    const firebaseConfig = {
-      databaseURL: "https://smart-splint-monitor-default-rtdb.firebaseio.com"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-
-    let patients = [
-      {
-        id: "2026OK001234",
-        name: "Patient 1",
-        initial: "P",
-        age: 45,
-        diagnosis: "Distal Radius Fracture (AO A2.2)",
-        fullDiagnosis: "Distal Radius Fx (AO A2.2, Simple Extra-articular)",
-        status: "Recovering",
-        color: "#3b82f6",
-        battery: "74%",
-        sn: "ID: SN-20260628",
-        followup: "2026-12-28",
-        firstVisit: "2026-12-14"
-      },
-      {
-        id: "2026OK001235",
-        name: "Patient 2",
-        initial: "P",
-        age: 62,
-        diagnosis: "Distal Radius Fracture (AO C1.3)",
-        fullDiagnosis: "Distal Radius Fx (AO C1.3, Intra-articular)",
-        status: "Follow-up Required",
-        color: "#f59e0b",
-        battery: "88%",
-        sn: "ID: SN-20260714",
-        followup: "2026-12-22",
-        firstVisit: "2026-12-05"
-      },
-      {
-        id: "2026OK001236",
-        name: "Patient 3",
-        initial: "P",
-        age: 38,
-        diagnosis: "Distal Radius Fracture (AO B1.1)",
-        fullDiagnosis: "Distal Radius Fx (AO B1.1, Partial Articular)",
-        status: "Recovering",
-        color: "#3b82f6",
-        battery: "91%",
-        sn: "ID: SN-20260802",
-        followup: "2026-12-30",
-        firstVisit: "2026-12-08"
-      }
-    ];
-
-    let selectedIdx = 0;
-    let laserState = false;
-    let currentMode = "Manual";
-    let simTimer = null;
-    const csvRows = [["Timestamp", "AvgPressure_mmHg", "Temp_C", "Humidity_Pct", "ServoAngle", "Laser"]];
-
-    document.getElementById("login-form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const email = document.getElementById("email").value.trim();
-      const pass = document.getElementById("password").value.trim();
-      if (email === "doctor@splint.jo" && pass === "Splint2026") {
-        document.getElementById("login-screen").style.display = "none";
-        document.getElementById("app-container").style.display = "grid";
-        initCharts();
-        loadPatientsFromFirebase();
-        listenToFirebase();
-      } else {
-        document.getElementById("login-error").style.display = "block";
-      }
-    });
-
-    function logout() {
-      document.getElementById("app-container").style.display = "none";
-      document.getElementById("login-screen").style.display = "flex";
-    }
-
-    function switchTab(tabName, el) {
-      document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
-      el.classList.add("active");
-      if (tabName === "telemetry") {
-        document.getElementById("live-splint-card").scrollIntoView({ behavior: "smooth" });
-      } else if (tabName === "patients") {
-        document.getElementById("patients-card").scrollIntoView({ behavior: "smooth" });
-      }
-    }
-
-    function loadPatientsFromFirebase() {
-      db.ref("patients").on("value", (snap) => {
-        const data = snap.val();
-        if (data && Array.isArray(data) && data.length > 0) {
-          patients = data;
-        } else if (data && typeof data === "object") {
-          patients = Object.values(data);
-        }
-        renderPatients(document.getElementById("patient-search").value.toLowerCase());
-        selectPatient(Math.min(selectedIdx, patients.length - 1));
-      });
-    }
-
-    function openPatientForm(editIdx = -1) {
-      const panel = document.getElementById("patient-form-panel");
-      panel.style.display = "block";
-      document.getElementById("edit-index").value = editIdx;
-
-      if (editIdx >= 0 && patients[editIdx]) {
-        const p = patients[editIdx];
-        document.getElementById("form-panel-title").innerText = `Edit User / Patient (${p.name})`;
-        document.getElementById("p-name").value = p.name;
-        document.getElementById("p-id").value = p.id;
-        document.getElementById("p-age").value = p.age;
-        document.getElementById("p-diag").value = p.fullDiagnosis || p.diagnosis;
-        document.getElementById("p-status").value = p.status;
-        document.getElementById("p-battery").value = p.battery || "85%";
-      } else {
-        document.getElementById("form-panel-title").innerText = "Add New User / Patient Profile";
-        document.getElementById("patient-form").reset();
-        document.getElementById("p-battery").value = "85%";
-      }
-    }
-
-    function closePatientForm() {
-      document.getElementById("patient-form-panel").style.display = "none";
-    }
-
-    function savePatient(e) {
-      e.preventDefault();
-      const editIdx = Number(document.getElementById("edit-index").value);
-      const name = document.getElementById("p-name").value.trim();
-      const id = document.getElementById("p-id").value.trim();
-      const age = Number(document.getElementById("p-age").value);
-      const diag = document.getElementById("p-diag").value.trim();
-      const status = document.getElementById("p-status").value;
-      const battery = document.getElementById("p-battery").value.trim() || "85%";
-      const today = new Date().toISOString().split("T")[0];
-
-      const record = {
-        id,
-        name,
-        initial: name ? name.charAt(0).toUpperCase() : "U",
-        age,
-        diagnosis: diag,
-        fullDiagnosis: diag,
-        status,
-        color: status === "Follow-up Required" ? "#f59e0b" : "#10b981",
-        battery: battery.endsWith("%") ? battery : battery + "%",
-        sn: "ID: SN-ESP32-SPLINT",
-        followup: "2026-12-28",
-        firstVisit: editIdx >= 0 && patients[editIdx]?.firstVisit ? patients[editIdx].firstVisit : today
-      };
-
-      if (editIdx >= 0) {
-        patients[editIdx] = record;
-        selectedIdx = editIdx;
-        logAdjustment(`Updated Patient Profile: ${name}`);
-      } else {
-        patients.unshift(record);
-        selectedIdx = 0;
-        logAdjustment(`Added New Patient Profile: ${name}`);
-      }
-
-      db.ref("patients").set(patients);
-      renderPatients();
-      selectPatient(selectedIdx);
-      closePatientForm();
-    }
-
-    function renderPatients(filter = "") {
-      const tbody = document.getElementById("patient-table-body");
-      tbody.innerHTML = "";
-      patients.forEach((p, idx) => {
-        const matches = p.id.toLowerCase().includes(filter) || p.name.toLowerCase().includes(filter);
-        if (!matches) return;
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${p.id}</td>
-          <td><strong>${p.name}</strong></td>
-          <td>${p.age}</td>
-          <td>${p.diagnosis}</td>
-          <td><span class="status-pill"><span class="dot" style="background:${p.color};"></span>${p.status}</span></td>
-          <td>
-            <button class="link-btn" onclick="selectPatient(${idx})">View Details</button>
-            <button class="link-btn" onclick="openPatientForm(${idx})">Edit</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function filterPatients() {
-      const q = document.getElementById("patient-search").value.toLowerCase();
-      renderPatients(q);
-    }
-
-    function selectPatient(idx) {
-      if (!patients[idx]) return;
-      selectedIdx = idx;
-      const p = patients[idx];
-      document.getElementById("dev-battery").innerText = p.battery;
-      document.getElementById("dev-sn").innerText = p.sn;
-      document.getElementById("sel-avatar").innerText = p.initial;
-      document.getElementById("sel-name-id").innerText = `${p.name} (${p.id})`;
-      document.getElementById("sel-followup").innerText = p.followup;
-      document.getElementById("sel-diagnosis").innerText = p.fullDiagnosis || p.diagnosis;
-      document.getElementById("sel-firstvisit").innerText = p.firstVisit;
-    }
-
-    function cyclePatient() {
-      if (patients.length === 0) return;
-      selectPatient((selectedIdx + 1) % patients.length);
-    }
-
-    let pressureChart;
-    function initCharts() {
-      new Chart(document.getElementById("statusDonut"), {
-        type: "doughnut",
-        data: {
-          labels: ["Online", "Offline", "Standby"],
-          datasets: [{
-            data: [72, 18, 10],
-            backgroundColor: ["#3b82f6", "#f59e0b", "#d1d5db"],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          cutout: "72%",
-          plugins: { legend: { display: false } }
-        }
-      });
-
-      pressureChart = new Chart(document.getElementById("pressureChart"), {
-        type: "line",
-        data: {
-          labels: [],
-          datasets: [{
-            label: "Average Interface Pressure (mmHg)",
-            data: [],
-            borderColor: "#2563eb",
-            backgroundColor: "rgba(37, 99, 235, 0.1)",
-            fill: true,
-            tension: 0.35,
-            pointRadius: 2
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: { min: 0, max: 45, title: { display: true, text: "mmHg" } }
-          }
-        }
-      });
-    }
-
-    function listenToFirebase() {
-      db.ref("telemetry").on("value", (snap) => {
-        const d = snap.val();
-        if (!d) return;
-
-        const pAvg = Number(d.current_value || 0).toFixed(1);
-        const temp = Number(d.temperature || 0).toFixed(1);
-        const hum = Number(d.humidity || 0).toFixed(0);
-        const ang = d.servo_angle ?? 75;
-        const lsr = d.laser_status || "OFF";
-
-        document.getElementById("val-pressure").innerText = `${pAvg} mmHg`;
-        document.getElementById("val-temp").innerText = `${temp} °C`;
-        document.getElementById("val-hum").innerText = `${hum} %`;
-        document.getElementById("val-angle").innerText = `${ang}° (${currentMode})`;
-
-        if (d.pressures) {
-          for (let i = 1; i <= 6; i++) {
-            const val = d.pressures["p" + i];
-            if (val !== undefined) {
-              document.getElementById("p" + i).innerText = Number(val).toFixed(1);
-            }
-          }
-        }
-
-        laserState = lsr === "ON";
-        const lBtn = document.getElementById("btn-laser");
-        lBtn.innerText = `Laser: ${lsr}`;
-        lBtn.classList.toggle("laser-on", laserState);
-
-        const now = new Date().toLocaleTimeString();
-        if (pressureChart) {
-          pressureChart.data.labels.push(now);
-          pressureChart.data.datasets[0].data.push(Number(pAvg));
-          if (pressureChart.data.labels.length > 20) {
-            pressureChart.data.labels.shift();
-            pressureChart.data.datasets[0].data.shift();
-          }
-          pressureChart.update("none");
-        }
-
-        csvRows.push([now, pAvg, temp, hum, ang, lsr]);
-      });
-
-      db.ref("servo_control/mode").on("value", (s) => {
-        if (s.val()) {
-          currentMode = s.val();
-          document.getElementById("btn-manual").classList.toggle("active-blue", currentMode === "Manual");
-          document.getElementById("btn-auto").classList.toggle("active-blue", currentMode === "Auto");
-        }
-      });
-    }
-
-    function logAdjustment(typeText) {
-      const tbody = document.getElementById("adjustments-body");
-      const today = new Date().toISOString().split("T")[0];
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${today}</td>
-        <td>${typeText}</td>
-        <td>Dr. Attending Physician</td>
-        <td><span class="badge-success">Success</span></td>
-      `;
-      tbody.prepend(tr);
-    }
-
-    function setServoMode(mode) {
-      currentMode = mode;
-      db.ref("servo_control/mode").set(mode);
-      logAdjustment(`Servo Mode Switched to ${mode}`);
-    }
-
-    function updateServoAngle(val) {
-      const angle = Number(val);
-      db.ref("servo_control/target_angle").set(angle);
-      logAdjustment(`Parallel Servos Target Angle: ${angle}°`);
-    }
-
-    function toggleLaser() {
-      laserState = !laserState;
-      db.ref("laser_control/enabled").set(laserState);
-      logAdjustment(`Laser Therapy Module: ${laserState ? "Enabled" : "Disabled"}`);
-    }
-
-    function toggleSimulator() {
-      const btn = document.getElementById("sim-btn");
-      if (simTimer) {
-        clearInterval(simTimer);
-        simTimer = null;
-        btn.innerText = "Start Demo Stream";
-        btn.classList.remove("active-blue");
-      } else {
-        btn.innerText = "Stop Demo Stream";
-        btn.classList.add("active-blue");
-        simTimer = setInterval(() => {
-          const base = 17 + Math.random() * 6;
-          db.ref("telemetry").update({
-            current_value: Number(base.toFixed(1)),
-            temperature: Number((34.8 + Math.random() * 1.1).toFixed(1)),
-            humidity: Math.round(40 + Math.random() * 8),
-            servo_angle: Number(document.getElementById("angle-slider").value),
-            laser_status: laserState ? "ON" : "OFF",
-            pressures: {
-              p1: Number((base - 0.5).toFixed(1)),
-              p2: Number((base - 0.2).toFixed(1)),
-              p3: Number((base + 0.6).toFixed(1)),
-              p4: Number((base + 0.4).toFixed(1)),
-              p5: Number((base - 0.1).toFixed(1)),
-              p6: Number((base - 0.2).toFixed(1))
-            }
-          });
-        }, 2500);
-      }
-    }
-
-    function exportCSV() {
-      const content = "data:text/csv;charset=utf-8," + csvRows.map(e => e.join(",")).join("\n");
-      const link = document.createElement("a");
-      link.setAttribute("href", encodeURI(content));
-      link.setAttribute("download", "smart_splint_telemetry.csv");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-  </script>
-</body>
-</html>
+  if (now - lastFirebaseSyncMs >= FIREBASE_INTERVAL_MS) {
+    lastFirebaseSyncMs = now;
+    fetchFirebaseControls();
+    updateLaserState();
+    pushTelemetryToFirebase();
+  }
+}
